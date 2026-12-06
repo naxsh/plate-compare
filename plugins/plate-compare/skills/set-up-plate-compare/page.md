@@ -132,7 +132,7 @@ try{const sv=JSON.parse(localStorage.getItem('plate.addr')||'null');if(sv&&sv.s&
 const CATS=['Biryani','Shawarma','Mandi','Tiffin','Kerala meals','Sweets','Burger','Pizza','Chinese'];
 const st={q:'',res:[],busy:false,serr:{},r:null,vis:[],cart:[],cr:null,cmp:null,log:[],avail:{},recent:[],noMcp:false};
 let mcp=null;
-const $=id=>document.getElementById(id);
+const byId=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{if(v==null||v==='')return null;if(typeof v==='number')return v;const m=String(v).replace(/,/g,'').match(/-?\d+(\.\d+)?/);return m?+m[0]:null};
 const rs=v=>v==null?'—':'₹'+(Math.round(v*100)/100).toLocaleString('en-IN',{maximumFractionDigits:2});
@@ -162,7 +162,7 @@ function why(e,srv){const c=e&&e.code,n=srv===S?'Swiggy':'Zomato';
   return n+': something went wrong ('+(c||'unknown')+').'}
 
 function log(srv,tool,input,out){st.log.unshift({t:new Date().toLocaleTimeString(),srv,tool,input,out});if(st.log.length>14)st.log.length=14;
-  $('dbgp').textContent=st.log.map(x=>'['+x.t+'] '+x.srv+' · '+x.tool+'\nIN  '+JSON.stringify(x.input)+'\nOUT '+(typeof x.out==='string'?x.out:JSON.stringify(x.out,null,1)||'').slice(0,5000)).join('\n\n')}
+  byId('dbgp').textContent=st.log.map(x=>'['+x.t+'] '+x.srv+' · '+x.tool+'\nIN  '+JSON.stringify(x.input)+'\nOUT '+(typeof x.out==='string'?x.out:JSON.stringify(x.out,null,1)||'').slice(0,5000)).join('\n\n')}
 const TMO=25000,OFF=srv=>(srv===S?A.s:A.z)==='none',NOWAIT=['place_food_order','checkout_cart'],ADDR=['get_addresses','get_saved_addresses_for_user'];
 async function call1(srv,tool,input,opts){if(!mcp)throw{code:'not_granted'};
   if(OFF(srv)&&!ADDR.includes(tool))throw{code:'skipped'};
@@ -219,8 +219,7 @@ function zoCart(p){const c=deep(p,'final_amount')||{},bc=(c.charge_breakdown&&c.
   const dAmt=d?num(d.amount)||0:0,dOff=d?num(d.discount)||0:0,item=num(c.item_total),fin=num(c.final_amount),promo=num(c.promo_discount_amount)||0;
   return{item,toPay:fin,coupon:promo||null,code:c.promo_code||null,deliv:dAmt-dOff,waived:dOff,fees:fin!=null&&item!=null?fin-item+promo-(dAmt-dOff):null,link:String(c.shareable_link||''),cart_id:c.cart_id||null}}
 function ordInfo(p){const o=J(p),f=flat(o),s=typeof o==='string'?o:JSON.stringify(o||'');const urls=[...new Set((s.match(/https:\/\/[^\s"'<>)\]\\]+/g)||[]))].filter(u=>!/\.(png|jpe?g|webp|gif)(\?|$)/i.test(u));
-  let qr=(f.find(([k,v])=>typeof v==='string'&&/^data:image\/(png|jpe?g|gif|webp);base64,/.test(v))||[])[1]||'';
-  if(!qr){const b=f.find(([k,v])=>/qr/i.test(k)&&typeof v==='string'&&v.length>300&&/^[A-Za-z0-9+/=\s]+$/.test(v));if(b)qr='data:image/png;base64,'+b[1].replace(/\s/g,'')}
+  let qr=(f.find(([k,v])=>typeof v==='string'&&/^data:image\/(png|jpe?g|gif|webp);/.test(v))||[])[1]||'';
   let id=null;for(const[k,v]of f)if(/order_?id$/i.test(k)&&v){id=String(v);break}if(!id){const m=s.match(/order(?:\s*id)?[^\d\n]{0,12}(\d{8,})/i);if(m)id=m[1]}
   return{link:urls.find(u=>/pay|upi|checkout|payment/i.test(u))||'',track:urls.find(u=>/track/i.test(u))||'',qr,id,text:typeof o==='string'?o.slice(0,500):''}}
 function trackText(p){const o=J(p);if(typeof o==='string')return o.split('\n').map(x=>x.trim()).filter(x=>x&&!/widget|do not repeat|call /i.test(x)).slice(0,5).join('\n');
@@ -232,7 +231,7 @@ function zoHist(p){const o=deep(p,'order_history_items');return((o&&o.order_hist
 function pair(sr,zr){const used=new Set(),out=[];
   for(const s of sr){let bi=-1,bv=0;zr.forEach((z,i)=>{if(used.has(i))return;const v=sim(s.name,z.name);if(v>bv){bv=v;bi=i}});if(bi>=0&&bv>=.75){used.add(bi);out.push({name:s.name,s,z:zr[bi]})}else out.push({name:s.name,s,z:null})}
   zr.forEach((z,i)=>{if(!used.has(i))out.push({name:z.name,s:null,z})});return out.sort((a,b)=>(!!b.s+!!b.z)-(!!a.s+!!a.z))}
-async function search(q){q=(q||'').trim();if(!q)return;if(!A.s||!A.z){loadAddrs();return}$('q').value=q;st.q=q;st.r=null;st.res=[];st.serr={};st.busy=true;render();
+async function search(q){q=(q||'').trim();if(!q)return;if(!A.s||!A.z){loadAddrs();return}byId('q').value=q;st.q=q;st.r=null;st.res=[];st.serr={};st.busy=true;render();
   const[a,b]=await Promise.allSettled([call(S,'search_restaurants',{query:q,addressId:A.s}),call(Z,'get_restaurants_for_keyword',{address_id:A.z,keyword:q,page_size:10})]);
   if(a.status==='rejected')st.serr.s=why(a.reason,S);if(b.status==='rejected')st.serr.z=why(b.reason,Z);
   st.res=pair(a.status==='fulfilled'?swRests(a.value):[],b.status==='fulfilled'?zoRests(b.value):[]);st.busy=false;render()}
@@ -272,8 +271,8 @@ async function compare(){const cr=st.cr;if(!cr||!st.cart.length)return;st.cmp={b
   const jobs=[];
   if(cr.s&&st.cart.some(c=>c.s))jobs.push(swPrice(cr).then(v=>{st.cmp.s=v},e=>{st.cmp.es=why(e,S)}));
   if(cr.z&&st.cart.some(c=>c.z))jobs.push(zoPrice(cr).then(v=>{st.cmp.z=v},e=>{st.cmp.ez=why(e,Z)}));
-  await Promise.all(jobs);st.cmp.busy=false;render();if(innerWidth<900)$('side').scrollIntoView({behavior:'smooth'})}
-function orderStart(app){const b=app==='s'?st.cmp&&st.cmp.s:st.cmp&&st.cmp.z;if(!b)return;stopTrack();st.ord={app,step:'confirm',pay:'upi',res:null,err:'',track:''};render();setTimeout(()=>{const e=$('ord');e&&e.scrollIntoView({behavior:'smooth',block:'center'})},50)}
+  await Promise.all(jobs);st.cmp.busy=false;render();if(innerWidth<900)byId('side').scrollIntoView({behavior:'smooth'})}
+function orderStart(app){const b=app==='s'?st.cmp&&st.cmp.s:st.cmp&&st.cmp.z;if(!b)return;stopTrack();st.ord={app,step:'confirm',pay:'upi',res:null,err:'',track:''};render();setTimeout(()=>{const e=byId('ord');e&&e.scrollIntoView({behavior:'smooth',block:'center'})},50)}
 async function place(){const o=st.ord;if(!o||o.step!=='confirm')return;const srv=o.app==='s'?S:Z;o.step='placing';o.err='';render();
   try{const p=o.app==='s'?await call(S,'place_food_order',o.pay==='upi'?{addressId:A.s,paymentMethod:'UPI',generateUPIQR:true}:{addressId:A.s,paymentMethod:'Cash'})
       :await call(Z,'checkout_cart',{cart_id:st.cmp.z.cart_id,payment_method_type:o.pay==='upi'?'upi':'cash_on_delivery'});
@@ -320,8 +319,8 @@ async function loadRecent(){const[a,b]=await Promise.allSettled([call(Z,'get_ord
 
 /* ---------- rendering ---------- */
 function renderChips(){
-  $('recent').innerHTML=st.recent.length?'<span class="lab">Order again</span>'+st.recent.map((n,i)=>'<button class="chip" type="button" data-act="q" data-v="'+esc(n)+'">'+esc(n)+'</button>').join(''):'';
-  $('cats').innerHTML='<span class="lab">Craving</span>'+CATS.map(c=>'<button class="chip'+(st.q===c?' on':'')+'" type="button" data-act="q" data-v="'+esc(c)+'">'+esc(c)+'</button>').join('')}
+  byId('recent').innerHTML=st.recent.length?'<span class="lab">Order again</span>'+st.recent.map((n,i)=>'<button class="chip" type="button" data-act="q" data-v="'+esc(n)+'">'+esc(n)+'</button>').join(''):'';
+  byId('cats').innerHTML='<span class="lab">Craving</span>'+CATS.map(c=>'<button class="chip'+(st.q===c?' on':'')+'" type="button" data-act="q" data-v="'+esc(c)+'">'+esc(c)+'</button>').join('')}
 function connHtml(){const one=(k,cls,n)=>{const a=st.avail[k];const t=st.noMcp?'not available here':a==null?'checking':a==='connected'||a==='unknown'?'ready':a==='needs_reauth'?'reconnect':'not connected';return'<span class="tag '+cls+'">'+n+' · '+t+'</span>'};return one(S,'sw','Swiggy')+one(Z,'zo','Zomato')}
 function resultsHtml(){
   if(st.noMcp)return'<div class="card empty">This page needs your Swiggy and Zomato connections. Open it on claude.ai or in the Claude app, with both connected (Customize → Plugins → Plate Compare → Connectors).</div>';
@@ -403,15 +402,15 @@ function ordHtml(){const o=st.ord;if(!o||!st.cmp)return'';const b=o.app==='s'?st
   const trk=o.step==='placed'||o.step==='unknown'?'<div class="trk"><b>Live status</b>'+(o.trackAt?' <span class="muted small">updated '+esc(o.trackAt)+'</span>':'')+'<pre>'+esc(o.track||'Waiting for '+app+'…')+'</pre><button class="btn" type="button" data-act="refreshtrk">Refresh</button></div>':'';
   return'<div class="card cart ord" id="ord"><div class="head"><h2>Order on <span class="'+cls+'">'+app+'</span></h2></div>'+body+trk+'</div>'}
 function render(){
-  $('conn').innerHTML=connHtml();
-  $('addrline').innerHTML=A.s?'Delivering to <b>'+esc((A.zl||A.sl).slice(0,70))+'</b> <button class="lnk" type="button" data-act="chaddr">Change</button>':'Same cart, both apps, best coupon.';
-  $('main').innerHTML=st.ad||(!A.s&&!st.noMcp&&mcp)?addrHtml():st.r?restHtml():resultsHtml();
-  $('side').innerHTML=cartHtml();
-  const bar=$('bar'),n=st.cart.reduce((a,c)=>a+c.qty,0);bar.hidden=!n;
+  byId('conn').innerHTML=connHtml();
+  byId('addrline').innerHTML=A.s?'Delivering to <b>'+esc((A.zl||A.sl).slice(0,70))+'</b> <button class="lnk" type="button" data-act="chaddr">Change</button>':'Same cart, both apps, best coupon.';
+  byId('main').innerHTML=st.ad||(!A.s&&!st.noMcp&&mcp)?addrHtml():st.r?restHtml():resultsHtml();
+  byId('side').innerHTML=cartHtml();
+  const bar=byId('bar'),n=st.cart.reduce((a,c)=>a+c.qty,0);bar.hidden=!n;
   if(n)bar.innerHTML='<span><b>'+n+' item'+(n>1?'s':'')+'</b> · '+esc(st.cr?st.cr.name:'')+'</span><button class="btn pri" type="button" data-act="gocart">'+(st.cmp&&!st.cmp.busy?'See prices':'Cart & compare')+'</button>'}
 
 /* ---------- events ---------- */
-document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='sf')search($('q').value);if(e.target.id==='df')dishSearch($('dq').value)});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='sf')search(byId('q').value);if(e.target.id==='df')dishSearch(byId('dq').value)});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.name==='pay'&&st.ord&&st.ord.step==='confirm'){st.ord.pay=t.value;return}
   if(t.dataset.smatch){const c=st.cart.find(x=>x.key===t.dataset.smatch);if(!c)return;const j=+t.value;c.s=j<0?null:pickVar(c.sAlt[j],c.vname);c.sState=c.s?'ok':'nomatch';st.cmp=null;render()}});
@@ -420,7 +419,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='open')openRest(+b.dataset.i);
   else if(a==='back'){st.r=null;render()}
   else if(a==='cat')loadCat(b.dataset.v);
-  else if(a==='sizes'){const it=st.vis[+b.dataset.i];if(!it)return;if(it.src==='s'){$('dq')&&($('dq').value=it.name);dishSearch(it.name)}else if(it.cats&&it.cats[0])loadCat(it.cats.find(c=>!/recommended|your orders/i.test(c))||it.cats[0])}
+  else if(a==='sizes'){const it=st.vis[+b.dataset.i];if(!it)return;if(it.src==='s'){byId('dq')&&(byId('dq').value=it.name);dishSearch(it.name)}else if(it.cats&&it.cats[0])loadCat(it.cats.find(c=>!/recommended|your orders/i.test(c))||it.cats[0])}
   else if(a==='add'){const i=+b.dataset.i,it=st.vis[i];if(!it)return;const sel=document.querySelector('[data-vsel="'+i+'"]');const v=it.variants&&it.variants.length?it.variants[sel?+sel.value:0]:null;
     if(it.src==='s')addS(it,v);else addZ(it,v?v.vid:it.vid,v&&it.variants.length>1?v.name:'',v?v.price:it.price);
     b.textContent='Added';setTimeout(()=>{b.textContent='Add'},900)}
@@ -434,10 +433,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='trackall')trackAll();
   else if(a==='chaddr')loadAddrs();
   else if(a==='canceladdr'){st.ad=null;render()}
-  else if(a==='saveaddr'){const ad=st.ad;if(ad){const s=$('adS'),z=$('adZ');if(s)ad.si=+s.value;if(z)ad.zi=+z.value;saveAddr()}}
-  else if(a==='gocart')$('side').scrollIntoView({behavior:'smooth'});
+  else if(a==='saveaddr'){const ad=st.ad;if(ad){const s=byId('adS'),z=byId('adZ');if(s)ad.si=+s.value;if(z)ad.zi=+z.value;saveAddr()}}
+  else if(a==='gocart')byId('side').scrollIntoView({behavior:'smooth'});
   else if(a==='copy'){const t=b.dataset.t;try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied'},()=>{b.textContent=t})}catch(err){b.textContent=t}}});
-$('cpdbg').addEventListener('click',()=>{try{navigator.clipboard.writeText($('dbgp').textContent).then(()=>{$('cpdbg').textContent='Copied'},()=>{})}catch(e){}});
+byId('cpdbg').addEventListener('click',()=>{try{navigator.clipboard.writeText(byId('dbgp').textContent).then(()=>{byId('cpdbg').textContent='Copied'},()=>{})}catch(e){}});
 
 renderChips();render();
 (async()=>{try{mcp=window.claude&&window.claude.use?await window.claude.use('mcp'):null}catch(e){mcp=null}
