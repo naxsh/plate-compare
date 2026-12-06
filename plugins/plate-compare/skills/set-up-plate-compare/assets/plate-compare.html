@@ -148,6 +148,9 @@ function why(e,srv){const c=e&&e.code,n=srv===S?'Swiggy':'Zomato';
   if(c==='not_in_manifest'||c==='consent_required')return n+" isn't allowed for this page. Allow it when Claude asks, then try again.";
   if(c==='approval_required')return n+' needs your approval. Tap again and choose Allow.';
   if(c==='selection_required')return 'Choose which '+n+' connection to use in the prompt Claude shows.';
+  if(c==='skipped')return n+' is off for now. Tap Change at the top to add it back.';
+  if(c==='timeout')return n+" didn't answer in time. Try again in a moment.";
+  if(c==='rate_limited')return n+' is limiting requests from your account right now. Wait 15 to 30 minutes, then try again.';
   if(c==='server_unavailable'||c==='rate_limited'||c==='upstream_error')return n+" didn't answer. Try again in a moment.";
   if(c==='tool_error')return n+': '+String((e&&e.message)||'the request failed').slice(0,180);
   if(c==='not_granted'||c==='capability_disabled'||c==='capability_removed')return "This view can't reach your connectors. Open the page on claude.ai or in the Claude app.";
@@ -155,8 +158,10 @@ function why(e,srv){const c=e&&e.code,n=srv===S?'Swiggy':'Zomato';
 
 function log(srv,tool,input,out){st.log.unshift({t:new Date().toLocaleTimeString(),srv,tool,input,out});if(st.log.length>14)st.log.length=14;
   $('dbgp').textContent=st.log.map(x=>'['+x.t+'] '+x.srv+' · '+x.tool+'\nIN  '+JSON.stringify(x.input)+'\nOUT '+(typeof x.out==='string'?x.out:JSON.stringify(x.out,null,1)||'').slice(0,5000)).join('\n\n')}
+const TMO=25000,OFF=srv=>(srv===S?A.s:A.z)==='none',NOWAIT=['place_food_order','checkout_cart'],ADDR=['get_addresses','get_saved_addresses_for_user'];
 async function call(srv,tool,input,opts){if(!mcp)throw{code:'not_granted'};
-  try{const r=await mcp.callTool(srv,tool,input,opts);const raw=r.payload!==undefined?r.payload:r.content;log(srv,tool,input,raw);return J(raw)}
+  if(OFF(srv)&&!ADDR.includes(tool))throw{code:'skipped'};
+  try{const p=mcp.callTool(srv,tool,input,opts);const r=NOWAIT.includes(tool)?await p:await new Promise((ok,no)=>{const t=setTimeout(()=>no({code:'timeout'}),TMO);p.then(v=>{clearTimeout(t);ok(v)},e=>{clearTimeout(t);no(e)})});const raw=r.payload!==undefined?r.payload:r.content;log(srv,tool,input,raw);return J(raw)}
   catch(e){log(srv,tool,input,{error:e&&e.code,message:e&&e.message});throw e}}
 
 /* ---------- parsers: structured payload first, text fallback ---------- */
@@ -294,12 +299,12 @@ async function loadAddrs(){st.ad={busy:true};render();
 function saveAddr(){const ad=st.ad;if(!ad)return;const s=ad.s[ad.si],z=ad.z[ad.zi];if(!s&&!z)return;
   Object.assign(A,{s:s?s.id:'none',z:z?z.id:'none',sl:s?(s.label?s.label+' · ':'')+s.text:'',zl:z?(z.label?z.label+' · ':'')+z.text:''});try{localStorage.setItem('plate.addr',JSON.stringify(A))}catch(e){}
   st.ad=null;st.res=[];st.r=null;st.cart=[];st.cr=null;st.cmp=null;st.ord=null;render();loadRecent()}
-function addrHtml(){const ad=st.ad;if(!ad||ad.busy)return'<div class="card empty">Loading your saved addresses from Swiggy and Zomato…</div>';
+function addrHtml(){const ad=st.ad;if(!ad||ad.busy)return'<div class="card empty">Loading your saved addresses from Swiggy and Zomato… If one app is slow, this can take up to 25 seconds.</div>';
   const opt=(l,sel)=>l.map((x,i)=>'<option value="'+i+'"'+(i===sel?' selected':'')+'>'+esc((x.text||'').slice(0,80)+(x.label?' ('+x.label+')':''))+'</option>').join('');
   return'<div class="card cart"><h2>Where should we deliver?</h2><p class="muted small">We picked the address of your latest Swiggy order on both apps. Check both are the same place. Saved in this browser only.</p>'+
     '<label class="fld"><span class="tag sw">Swiggy address</span><select id="adS">'+opt(ad.s,ad.si)+'</select></label>'+(ad.es?'<p class="err">'+esc(ad.es)+'</p>':'')+
     '<label class="fld"><span class="tag zo">Zomato address</span><select id="adZ">'+opt(ad.z,ad.zi)+'</select></label>'+(ad.ez?'<p class="err">'+esc(ad.ez)+'</p>':'')+
-    '<div class="acts" style="margin-top:12px"><button class="btn pri" type="button" data-act="saveaddr"'+(ad.s.length||ad.z.length?'':' disabled')+'>'+(ad.s.length&&ad.z.length?'Use these addresses':'Continue with one app')+'</button><button class="btn" type="button" data-act="chaddr">Try again</button>'+(A.s?'<button class="btn" type="button" data-act="canceladdr">Cancel</button>':'')+'</div></div>'}
+    '<div class="acts" style="margin-top:12px"><button class="btn pri" type="button" data-act="saveaddr"'+(ad.s.length||ad.z.length?'':' disabled')+'>'+(ad.s.length&&ad.z.length?'Use these addresses':ad.s.length?'Continue with Swiggy only':'Continue with Zomato only')+'</button><button class="btn" type="button" data-act="chaddr">Try again</button>'+(A.s?'<button class="btn" type="button" data-act="canceladdr">Cancel</button>':'')+'</div></div>'}
 async function loadRecent(){const[a,b]=await Promise.allSettled([call(Z,'get_order_history',{address_id:A.z}),call(S,'get_food_orders',{addressId:A.s,orderCount:15})]);
   const cnt={};for(const n of [...(b.status==='fulfilled'?swHist(b.value):[]),...(a.status==='fulfilled'?zoHist(a.value):[])]){const k=norm(n);if(!k)continue;cnt[k]=cnt[k]||{n,c:0};cnt[k].c++}
   st.recent=Object.values(cnt).sort((x,y)=>y.c-x.c).slice(0,10).map(x=>x.n);renderChips()}
