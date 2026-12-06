@@ -1,7 +1,7 @@
 {
   "name": "plate-compare",
   "displayName": "Plate Compare",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Compare Swiggy and Zomato for the same food order: final price, fees, taxes and the best coupon on each, side by side. Order by UPI or cash, or open the cheaper app.",
   "author": { "name": "Naksh", "url": "https://github.com/naxsh" },
   "homepage": "https://github.com/naxsh/plate-compare",
