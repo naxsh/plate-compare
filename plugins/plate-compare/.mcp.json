@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "Swiggy": {
+      "type": "http",
+      "url": "https://mcp.swiggy.com/food"
+    },
+    "Zomato": {
+      "type": "http",
+      "url": "https://mcp-server.zomato.com/mcp"
+    }
+  }
+}

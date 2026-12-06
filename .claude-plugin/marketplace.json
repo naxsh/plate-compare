@@ -1,0 +1,12 @@
+{
+  "name": "naxsh",
+  "description": "Naksh's Claude plugins",
+  "owner": { "name": "Naksh", "url": "https://github.com/naxsh" },
+  "plugins": [
+    {
+      "name": "plate-compare",
+      "source": "./plugins/plate-compare",
+      "description": "Compare Swiggy and Zomato for the same food order: final price, fees and best coupon on each."
+    }
+  ]
+}
