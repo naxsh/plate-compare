@@ -11,28 +11,35 @@ The page calls the user's own Swiggy and Zomato connectors. Nothing is sent anyw
 
 ## Steps
 
-1. **Find the user's connectors.** Tools are listed to you as `mcp__<connector>__<tool>`. A connector's display name is `<connector>` with underscores read as spaces (for example `mcp__Swiggy_MCP__search_restaurants` → `Swiggy MCP`).
+1. **Find the user's connectors.** Tools are listed to you as `mcp__<connector>__<tool>`. A connector's display name is `<connector>` with underscores read as spaces (for example `mcp__Swiggy_MCP__search_restaurants` means `Swiggy MCP`).
    - Swiggy: the connector with `search_restaurants`, `update_food_cart` and `place_food_order`.
    - Zomato: the connector with `get_restaurants_for_keyword`, `create_cart` and `checkout_cart`.
-   - If either is missing, tell the user in one line: open Customize → Plugins → Plate Compare → Connectors, add and connect it (phone number + OTP), then say "set up food compare" again. If only one is missing, carry on anyway with the default name (`Swiggy` or `Zomato`) for it; the page works with one app.
+   - If either is missing, tell the user in one line: open Customize, then Plugins, then Plate Compare, then Connectors, add and connect it (phone number and OTP), then say "set up food compare" again. If only one is missing, carry on with the default name (`Swiggy` or `Zomato`) for it; the page works with one app.
 
-2. **Build the page** with the names you found:
+2. **Make the page file.** `page.md` in this skill's folder holds the whole page inside one fenced `html` block. Save everything between the line that opens that block and the line that closes it, exactly as it is, to a file named `plate-compare.html`. Then make exactly two changes in that file:
+   - replace `"__SWIGGY_SERVER__"`, including its quotes, with the Swiggy display name as a double-quoted string, for example `"Swiggy"`;
+   - replace `"__ZOMATO_SERVER__"`, including its quotes, with the Zomato display name, for example `"Zomato"`.
 
-   ```bash
-   python3 ${CLAUDE_SKILL_DIR}/scripts/build_page.py --swiggy "<Swiggy name>" --zomato "<Zomato name>" --out plate-compare.html
+   Each placeholder appears once. Change nothing else in the page.
+
+3. **Publish it as the user's own artifact**, titled "Plate Compare".
+   - First check whether the user already has an artifact titled "Plate Compare". If so, update that one (this is how updates reach them): set its capabilities as below, then republish it with the new file.
+   - Otherwise publish `plate-compare.html` as a new artifact titled "Plate Compare", then set its capabilities as below.
+   - The capabilities are exactly this, with `SWIGGY` and `ZOMATO` replaced by the two display names:
+
+   ```json
+   {"mcp": {"servers": [
+     {"server": "SWIGGY", "tools": ["get_addresses", "search_restaurants", "search_menu", "get_restaurant_menu", "update_food_cart", "get_food_cart", "fetch_food_coupons", "apply_food_coupon", "get_food_orders", "get_food_order_details", "place_food_order", "track_food_order"]},
+     {"server": "ZOMATO", "tools": ["get_saved_addresses_for_user", "get_restaurants_for_keyword", "get_menu_items_listing", "get_restaurant_menu_by_categories", "create_cart", "get_order_history", "checkout_cart", "get_order_tracking_info"]}
+   ]}}
    ```
 
-   It writes `plate-compare.html` and prints the artifact `title` and the `capabilities` declaration as JSON. Don't edit the page yourself.
-
-3. **Publish it as the user's own artifact.**
-   - First check whether the user already has an artifact titled "Plate Compare". If so, update that one (this is how updates reach them): set its capabilities to the printed `capabilities`, then republish it with the new file.
-   - Otherwise publish `plate-compare.html` as a new artifact titled "Plate Compare", then set its capabilities to exactly the printed `capabilities`.
    - The capabilities are what let the page use the user's Swiggy and Zomato connectors. If your artifact tool can't set them in this session, say so plainly: the page will open but can't reach Swiggy or Zomato.
 
-4. **Reply in two or three short lines:** the page is ready; open it, tap Allow when it asks to use Swiggy and Zomato, and pick the delivery address the first time.
+4. **Reply in two or three short lines:** the page is ready; open it, tap Allow when it asks to use Zomato and then Swiggy, and pick the delivery address the first time.
 
 ## Rules
 
 - Never place an order from chat. Orders are placed only on the page, after the user taps Place order and confirms.
-- If you can't run the script here, tell the user that setup needs code execution turned on in their Claude settings.
+- If you can't save files in this conversation, tell the user that setup needs file creation turned on in their Claude settings.
 - Pages that use connectors need a paid Claude plan.

@@ -1,3 +1,8 @@
+# Plate Compare page
+
+This is the page the set-up skill publishes. The HTML below is the whole page. Before publishing, replace `"__SWIGGY_SERVER__"` and `"__ZOMATO_SERVER__"` with the user's connector names, as SKILL.md explains.
+
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -370,7 +375,7 @@ function bill(app,b,err,win){const cls=app==='Swiggy'?'sw':'zo';
   return'<div class="bill'+(win?' win':'')+'"><span class="tag '+cls+'">'+app+'</span>'+(win?'<span class="badge">Cheaper</span>':'')+
     '<div class="tot mono">'+esc(rs(b.toPay))+'</div><dl class="mono"><dt>Item total</dt><dd>'+esc(rs(b.item))+'</dd><dt>Fees, taxes'+(app==='Zomato'?', packaging':'')+'</dt><dd>'+esc(rs(b.fees))+'</dd><dt>Delivery</dt><dd>'+esc(deliv)+'</dd><dt>'+(b.code?'Coupon '+esc(b.code):'Coupon')+'</dt><dd>'+(b.coupon?'−'+esc(rs(b.coupon)):'none')+'</dd></dl>'+
     (b.missing&&b.missing.length?'<p class="err">Left out: '+esc(b.missing.join(', '))+'</p>':'')+
-    '<div class="acts">'+(b.toPay!=null&&!(b.missing&&b.missing.length)&&(app==='Swiggy'||b.cart_id)?'<button class="btn pri" type="button" data-act="order" data-app="'+(app==='Swiggy'?'s':'z')+'">Order here</button>':'')+(link?'<a class="btn" href="'+esc(link)+'" target="_blank" rel="noopener">Open in '+app+'</a>':'')+
+    '<div class="acts">'+(b.toPay!=null&&!(b.missing&&b.missing.length)&&(app==='Swiggy'||b.cart_id)?'<button class="btn pri" type="button" data-act="order" data-app="'+(app==='Swiggy'?'s':'z')+'">Order here</button>':'')+(link&&/^https:\/\//.test(link)?'<a class="btn" href="'+esc(link)+'" target="_blank" rel="noopener">Open in '+app+'</a>':'')+
     (b.code?'<button class="btn" type="button" data-act="copy" data-t="'+esc(b.code)+'">Copy '+esc(b.code)+'</button>':'')+
     (app==='Swiggy'&&b.dishes?'<button class="btn" type="button" data-act="copy" data-t="'+esc(b.dishes)+'">Copy dishes</button>':'')+'</div>'+
     '<p class="note" style="margin:0">'+(app==='Zomato'?'Opens your cart in Zomato. Tap Apply on the coupon there.':'Opens the restaurant in Swiggy. Add the dishes again, then apply the coupon.')+'</p></div>'}
@@ -390,7 +395,7 @@ function ordHtml(){const o=st.ord;if(!o||!st.cmp)return'';const b=o.app==='s'?st
       '<p class="note">This places a real order on '+app+'. Cancelling later is done in the '+app+' app.</p>'}
   else if(o.step==='placed'){const r=o.res||{};
     body='<p class="ok"><b>'+(o.pay==='upi'?'Order created. Pay now to confirm it.':'Order placed. Pay cash on delivery.')+'</b>'+(r.id?' Order '+esc(r.id)+'.':'')+'</p>'+
-      (o.pay==='upi'&&r.link?'<div class="acts"><a class="btn pri" href="'+esc(r.link)+'" target="_blank" rel="noopener">Pay '+esc(rs(b.toPay))+' by UPI</a></div>':'')+
+      (o.pay==='upi'&&r.link&&/^(https|upi):\/\//i.test(r.link)?'<div class="acts"><a class="btn pri" href="'+esc(r.link)+'" target="_blank" rel="noopener">Pay '+esc(rs(b.toPay))+' by UPI</a></div>':'')+
       (o.pay==='upi'&&r.qr?'<img class="qr" src="'+esc(r.qr)+'" alt="UPI QR code to pay '+esc(rs(b.toPay))+'">':'')+
       (o.pay==='upi'&&!r.link&&!r.qr?'<p class="err">'+app+' didn’t send a payment link the page could read. Open “Raw data” below and send it to Claude.</p>'+(r.text?'<pre>'+esc(r.text)+'</pre>':''):'')+
       (r.track&&/^https:\/\//.test(r.track)?'<p><a href="'+esc(r.track)+'" target="_blank" rel="noopener">Track on '+app+'’s website</a></p>':'')}
@@ -443,3 +448,4 @@ renderChips();render();
 </script>
 </body>
 </html>
+```
