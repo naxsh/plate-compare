@@ -9,10 +9,12 @@ This is the page the set-up skill publishes. The HTML below is the whole page. B
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Plate Compare</title>
+<meta name="claude:search" content="A tool that compares Swiggy and Zomato for the same food order. You search a restaurant, add dishes to one cart, and see the final bill on both apps side by side: item total, fees, taxes, delivery and the best coupon. Warm off-white page with an orange accent and two bill cards. Also known as a food delivery price comparison.">
 <style>
 /* Two restaurant bills side by side. Warm counter white, ink, saffron accent; each app tagged in its own hue.
    One column on phones with a sticky cart bar; menu left, cart + bills right above 900px. */
 :root{color-scheme:light dark;--bg:light-dark(#fbf7f1,#14110f);--panel:light-dark(#fff,#1e1a17);--ink:light-dark(#1f1a16,#f2ece5);--mute:light-dark(#6c645c,#a99f94);--line:light-dark(#e8e0d6,#342d27);--acc:light-dark(#c2410c,#ff8a4c);--accink:light-dark(#fff,#1a0f08);--sw:#f07a1a;--zo:#e23744;--ok:light-dark(#18794e,#5fd08a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}
