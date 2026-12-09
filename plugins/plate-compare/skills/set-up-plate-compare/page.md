@@ -10,118 +10,90 @@ This is the page the set-up skill publishes. The HTML below is the whole page. B
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Plate Compare</title>
 <style>
-/* VOICE: quick, practical, one clear verdict per order.
-   IDEA: two restaurant bills laid side by side on a counter.
-   PICTURE: the working tool itself: search, menu, cart, then the two bills.
-   COLOUR+TYPE: warm counter white, ink, saffron accent; each app tagged in its own hue. Figtree, Plex Mono for money.
-   LAYOUT: one column on phones with a sticky cart bar; menu left, cart + bills right above 900px. */
+/* Two restaurant bills side by side. Warm counter white, ink, saffron accent; each app tagged in its own hue.
+   One column on phones with a sticky cart bar; menu left, cart + bills right above 900px. */
 :root{color-scheme:light dark;--bg:light-dark(#fbf7f1,#14110f);--panel:light-dark(#fff,#1e1a17);--ink:light-dark(#1f1a16,#f2ece5);--mute:light-dark(#6c645c,#a99f94);--line:light-dark(#e8e0d6,#342d27);--acc:light-dark(#c2410c,#ff8a4c);--accink:light-dark(#fff,#1a0f08);--sw:#f07a1a;--zo:#e23744;--ok:light-dark(#18794e,#5fd08a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.wrap{max-width:1180px;margin:0 auto;padding:18px max(4vw,14px) 120px}
-.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.wrap{max-width:1180px;margin:0 auto;padding:14px max(4vw,14px) 110px}
+.mono,.price{font-family:ui-monospace,monospace}.price{white-space:nowrap}
 .tag{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;white-space:nowrap}.tag::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
-.sw{color:var(--sw)}.zo{color:var(--zo)}.muted{color:var(--mute)}.small{font-size:14px}.err{color:var(--zo);font-size:14px;margin:6px 0}
+.sw{color:var(--sw)}.zo{color:var(--zo)}.muted{color:var(--mute)}.small{font-size:14px}.err{color:var(--zo);font-size:14px;margin:6px 0}.ok{color:var(--ok)}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:600;text-decoration:none;color:var(--ink);white-space:nowrap}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accink)}.btn:disabled{opacity:.5;cursor:default}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:6px 20px;margin-bottom:12px}
+h1{font-size:clamp(24px,6vw,40px);line-height:1.1;margin:0;font-weight:800;letter-spacing:-.02em}
+.conn{display:flex;gap:16px;flex-wrap:wrap}.conn:empty{display:none}
+.lnk{border:0;background:none;color:var(--acc);font-weight:600;min-height:32px;padding:0 4px;text-decoration:underline}
+.search,.dsearch{display:flex;gap:8px}
+.search input,.dsearch input{flex:1;min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--panel);padding:0 14px;font-size:17px}
+.dsearch{margin:10px 0}.dsearch input{min-height:46px;font-size:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chips:empty{display:none}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:15px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lab{flex:none;align-self:center;font-size:13px;color:var(--mute);padding-right:2px}
+.grid{display:grid;gap:20px;margin-top:14px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.list{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:14px 16px;border-top:1px solid var(--line)}.row:first-child{border-top:0}
+.row h3{margin:0 0 2px;font-size:17px;line-height:1.25}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mute)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 0 10px;flex-wrap:wrap}
+h2{margin:0;font-size:22px;line-height:1.15}
+.empty{padding:24px 18px;color:var(--mute)}
+.ctl{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 8px;max-width:100%}
+.bdgs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.bdg{font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:light-dark(#f6ece0,#2b241e);color:light-dark(#7a3d10,#f2c39a);white-space:nowrap}
+.cart{padding:16px}
+.citem{padding:12px 0;border-top:1px solid var(--line)}.citem:first-of-type{border-top:0}
+.cname{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px}
+.step button{width:40px;min-height:40px;border:0;background:none;font-size:18px}.step span{min-width:24px;text-align:center}
+.match{display:grid;gap:4px;margin-top:8px;font-size:14px}.match .m{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.match select{min-height:40px;font-size:14px;flex:1}
+.bills{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:12px}
+@media(max-width:430px){.bills{grid-template-columns:minmax(0,1fr)}}
+.bill{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;gap:8px}.bill.win{border:2px solid var(--ok)}
+.bill .tot{font-size:28px;font-weight:600;line-height:1.1}
+.badge{align-self:flex-start;font-size:13px;font-weight:700;color:var(--ok)}
+.bill dl,.osum{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;margin:0;font-size:14px}
+.bill dt,.osum dt{color:var(--mute)}.bill dd,.osum dd{margin:0;text-align:right;white-space:nowrap}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.verdict{font-size:22px;font-weight:800;line-height:1.2;margin:16px 0 0}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bar[hidden]{display:none}@media(min-width:900px){.bar{display:none}}
+.ord{margin-top:16px;border:2px solid var(--acc)}
+.fld{display:grid;gap:6px;margin-top:12px}.fld select{width:100%}
+.oitems{margin:10px 0;padding-left:20px;font-size:15px}
+.pay{display:flex;flex-wrap:wrap;gap:8px 18px;margin:8px 0}.pay label{display:flex;align-items:center;gap:8px;min-height:44px}.pay input{width:20px;height:20px}
+.qr{width:220px;max-width:100%;background:#fff;padding:8px;border-radius:12px;margin-top:8px}
+.trk{margin-top:12px}.trk pre{max-height:160px;margin:6px 0}
+details{margin-top:18px;font-size:13px}summary{cursor:pointer;color:var(--mute);min-height:40px;display:flex;align-items:center}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;max-height:420px;overflow:auto;font-size:12.5px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-
-<style>
-header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 20px;margin-bottom:16px}
-h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
-.conn{display:flex;gap:16px;flex-wrap:wrap}
-</style>
 <header>
-  <div><h1>Swiggy or Zomato?</h1><div class="muted" id="addrline">Same cart, both apps, best coupon.</div></div>
-  <div class="conn" id="conn"><span class="tag sw">Swiggy · checking</span><span class="tag zo">Zomato · checking</span></div>
+  <div><h1>Swiggy or Zomato?</h1><div class="muted small" id="addrline">Same cart, both apps, best coupon.</div></div>
+  <div class="conn" id="conn"></div>
 </header>
-
-<style>
-.search{display:flex;gap:8px}
-.search input{flex:1;min-height:54px;border-radius:14px;border:1px solid var(--line);background:var(--panel);padding:0 16px;font-size:17px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
-.chips:empty{display:none}
-.chip{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:15px}
-.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.lab{flex:none;align-self:center;font-size:13px;color:var(--mute);padding-right:2px}
-</style>
 <form class="search" id="sf"><input id="q" type="search" placeholder="Restaurant or dish, e.g. Reddy's Kitchen" autocomplete="off" enterkeyhint="search" aria-label="Search restaurants or dishes"><button class="btn pri" type="submit">Search</button></form>
 <div class="chips" id="recent"></div>
-<div class="chips" id="cats"></div>
-
-<style>
-.grid{display:grid;gap:20px;margin-top:14px}
-@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px}
-.list{list-style:none;margin:0;padding:0}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:14px 16px;border-top:1px solid var(--line)}
-.row:first-child{border-top:0}
-.row h3{margin:0 0 2px;font-size:17px;line-height:1.25}
-.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mute)}
-.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 0 10px;flex-wrap:wrap}
-h2{margin:0;font-size:24px;line-height:1.15}
-.empty{padding:26px 18px;color:var(--mute)}
-.price{font-family:"IBM Plex Mono",monospace;white-space:nowrap}
-.ctl{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
-select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 8px;max-width:100%}
-.dsearch{display:flex;gap:8px;margin:10px 0}
-.dsearch input{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 14px}
-.bdgs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.bdg{font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:light-dark(#f6ece0,#2b241e);color:light-dark(#7a3d10,#f2c39a);white-space:nowrap}
-</style>
 <div class="grid">
   <section id="main" aria-live="polite"></section>
   <aside class="side" id="side"></aside>
 </div>
-
-<style>
-.cart{padding:16px}
-.citem{padding:12px 0;border-top:1px solid var(--line)}.citem:first-of-type{border-top:0}
-.cname{display:flex;justify-content:space-between;gap:10px;font-weight:600}
-.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px}
-.step button{width:40px;min-height:40px;border:0;background:none;font-size:18px}
-.step span{min-width:24px;text-align:center}
-.match{display:grid;gap:4px;margin-top:8px;font-size:14px}
-.match .m{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.match select{min-height:40px;font-size:14px;flex:1}
-.bills{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:12px}
-@media(max-width:430px){.bills{grid-template-columns:minmax(0,1fr)}}
-.bill{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;gap:8px}
-.bill.win{border:2px solid var(--ok)}
-.bill .tot{font-size:28px;font-weight:600;line-height:1.1}
-.badge{align-self:flex-start;font-size:13px;font-weight:700;color:var(--ok)}
-.bill dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;margin:0;font-size:14px}
-.bill dt{color:var(--mute)}.bill dd{margin:0;text-align:right;white-space:nowrap}
-.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
-.verdict{font-size:24px;font-weight:800;line-height:1.2;margin:18px 0 0;text-wrap:balance}
-.note{font-size:14px;color:var(--mute);margin:10px 0 0}
-.bar{position:fixed;left:0;right:0;bottom:0;padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
-.bar[hidden]{display:none}
-@media(min-width:900px){.bar{display:none}}
-.ord{margin-top:16px;border:2px solid var(--acc)}
-.fld{display:grid;gap:6px;margin-top:12px}.fld select{width:100%}
-.lnk{border:0;background:none;color:var(--acc);font-weight:600;min-height:32px;padding:0 4px;text-decoration:underline}
-.osum{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;margin:0;font-size:14px}.osum dt{color:var(--mute)}.osum dd{margin:0;text-align:right}
-.oitems{margin:10px 0;padding-left:20px;font-size:15px}
-.pay{display:flex;flex-wrap:wrap;gap:8px 18px;margin:8px 0}.pay label{display:flex;align-items:center;gap:8px;min-height:44px}.pay input{width:20px;height:20px}
-.ok{color:var(--ok)}.qr{width:220px;max-width:100%;background:#fff;padding:8px;border-radius:12px;margin-top:8px}
-.trk{margin-top:12px}.trk pre{max-height:160px;margin:6px 0}
-details{margin-top:28px;font-size:14px}summary{cursor:pointer;color:var(--mute);min-height:44px;display:flex;align-items:center}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;max-height:420px;overflow:auto;font-size:12.5px}
-</style>
 <div class="bar" id="bar" hidden></div>
-
-<details id="dbg"><summary>Raw data from Swiggy and Zomato (for fixing problems)</summary>
+<p class="note">Prices come from your own Swiggy and Zomato accounts. Comparing replaces the cart in each app’s Claude connection; nothing is ordered until you tap Place order. Order here pays by UPI or cash; for card and bank offers, use Open in.</p>
+<details id="dbg"><summary>Raw data (for fixing problems)</summary>
 <button class="btn" id="cpdbg" type="button">Copy raw data</button>
 <pre id="dbgp">Nothing yet.</pre></details>
-<p class="note">Prices come from your own Swiggy and Zomato accounts through Claude. An order is placed only when you tap Place order. Card and bank offers aren't visible here.</p>
 </div>
 
 <script>
@@ -129,7 +101,6 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);border:1
 const S="__SWIGGY_SERVER__",Z="__ZOMATO_SERVER__";
 const A={s:'',z:'',sl:'',zl:''};
 try{const sv=JSON.parse(localStorage.getItem('plate.addr')||'null');if(sv&&sv.s&&sv.z)Object.assign(A,sv)}catch(e){}
-const CATS=['Biryani','Shawarma','Mandi','Tiffin','Kerala meals','Sweets','Burger','Pizza','Chinese'];
 const st={q:'',res:[],busy:false,serr:{},r:null,vis:[],cart:[],cr:null,cmp:null,log:[],avail:{},recent:[],noMcp:false};
 let mcp=null;
 const byId=id=>document.getElementById(id);
@@ -161,14 +132,22 @@ function why(e,srv){const c=e&&e.code,n=srv===S?'Swiggy':'Zomato';
   if(c==='not_granted'||c==='capability_disabled'||c==='capability_removed')return "This view can't reach your connectors. Open the page on claude.ai or in the Claude app.";
   return n+': something went wrong ('+(c||'unknown')+').'}
 
-function log(srv,tool,input,out){st.log.unshift({t:new Date().toLocaleTimeString(),srv,tool,input,out});if(st.log.length>14)st.log.length=14;
-  byId('dbgp').textContent=st.log.map(x=>'['+x.t+'] '+x.srv+' · '+x.tool+'\nIN  '+JSON.stringify(x.input)+'\nOUT '+(typeof x.out==='string'?x.out:JSON.stringify(x.out,null,1)||'').slice(0,5000)).join('\n\n')}
-const TMO=25000,OFF=srv=>(srv===S?A.s:A.z)==='none',NOWAIT=['place_food_order','checkout_cart'],ADDR=['get_addresses','get_saved_addresses_for_user'];
+/* raw-data log: keep the answers as they came, and turn them into text only while the panel is open */
+function log(srv,tool,input,out){st.log.unshift({t:new Date().toLocaleTimeString(),srv,tool,input,out});if(st.log.length>10)st.log.length=10;if(byId('dbg').open)showLog()}
+function showLog(){byId('dbgp').textContent=st.log.length?st.log.map(x=>{if(x.txt==null){let o;try{o=typeof x.out==='string'?x.out:JSON.stringify(x.out,null,1)||''}catch(e){o=String(x.out)}x.txt='['+x.t+'] '+x.srv+' · '+x.tool+'\nIN  '+JSON.stringify(x.input)+'\nOUT '+o.slice(0,5000)}return x.txt}).join('\n\n'):'Nothing yet.'}
+
+/* reuse recent answers: Claude keeps them for this page, so repeat searches and menus open instantly */
+const MIN=60000,HR=60*MIN,DAY=24*HR,keep=(stale,life)=>({cache:{staleTime:stale,gcTime:Math.max(stale,life)}});
+const C_ADDR=keep(DAY,DAY),C_HIST=keep(6*HR,DAY),C_FIND=keep(10*MIN,HR),C_MENU=keep(30*MIN,2*HR),FRESH={cache:false};
+const OFF=srv=>(srv===S?A.s:A.z)==='none',NOWAIT=['place_food_order','checkout_cart'],ADDR=['get_addresses','get_saved_addresses_for_user'];
+const READ=['get_addresses','get_saved_addresses_for_user','search_restaurants','get_restaurants_for_keyword','search_menu','get_restaurant_menu','get_menu_items_listing','get_restaurant_menu_by_categories','get_food_orders','get_order_history','fetch_food_coupons','get_food_cart','track_food_order','get_order_tracking_info'];
+/* how long to wait: lookups 15 s, cart changes and the first (Allow-prompt) address calls 25 s, orders as long as they take */
+const waitFor=tool=>NOWAIT.includes(tool)?0:ADDR.includes(tool)||!READ.includes(tool)?25000:15000;
 async function call1(srv,tool,input,opts){if(!mcp)throw{code:'not_granted'};
   if(OFF(srv)&&!ADDR.includes(tool))throw{code:'skipped'};
-  try{const p=mcp.callTool(srv,tool,input,opts);const r=NOWAIT.includes(tool)?await p:await new Promise((ok,no)=>{const t=setTimeout(()=>no({code:'timeout'}),TMO);p.then(v=>{clearTimeout(t);ok(v)},e=>{clearTimeout(t);no(e)})});const raw=r.payload!==undefined?r.payload:r.content;log(srv,tool,input,raw);return J(raw)}
+  try{const p=mcp.callTool(srv,tool,input,opts),ms=waitFor(tool);const r=ms?await new Promise((ok,no)=>{const t=setTimeout(()=>no({code:'timeout'}),ms);p.then(v=>{clearTimeout(t);ok(v)},e=>{clearTimeout(t);no(e)})}):await p;
+    const raw=r.payload!==undefined?r.payload:r.content;log(srv,tool,input,raw);return J(raw)}
   catch(e){log(srv,tool,input,{error:e&&e.code,message:e&&e.message});throw e}}
-const READ=['get_addresses','get_saved_addresses_for_user','search_restaurants','get_restaurants_for_keyword','search_menu','get_restaurant_menu','get_menu_items_listing','get_restaurant_menu_by_categories','get_food_orders','get_food_order_details','get_order_history','fetch_food_coupons','get_food_cart','track_food_order','get_order_tracking_info'];
 async function call(srv,tool,input,opts){try{return await call1(srv,tool,input,opts)}catch(e){if(!(e&&e.retryable&&READ.includes(tool)))throw e;await new Promise(r=>setTimeout(r,Math.min(Math.max(+e.retryAfterMs||1500,500),8000)));return call1(srv,tool,input,opts)}}
 
 /* ---------- parsers: structured payload first, text fallback ---------- */
@@ -195,6 +174,7 @@ function swCart(p){
   if(p&&typeof p==='object'){const f=flat(p),get=re=>{for(const[k,v]of f)if(re.test(k)&&num(v)!=null)return num(v);return null};
     const c={item:get(/item_?total|itemtotal|subtotal/i),taxes:get(/tax/i),deliv:get(/delivery_?(fee|charge)/i),toPay:get(/to_?pay|grand_?total|total_?payable|net_?total|final_?amount/i),coupon:null,code:null};
     for(const[k,v]of f){if(/coupon.*(discount|amount|saving)/i.test(k)&&num(v))c.coupon=Math.abs(num(v));if(/coupon.*(code|name)/i.test(k)&&typeof v==='string'&&v)c.code=v}
+    if(!c.coupon)c.code=null; /* a suggested coupon with no discount isn't applied */
     if(c.toPay!=null&&c.toPay>=100000)c.toPay/=100;return c}
   const t=T(p),g=re=>t.match(re);const cp=g(/Coupon\s*\(([^)]+)\)\s*:\s*-?\s*₹\s?([\d,.]+)/i),dl=g(/Delivery[^:\n]*:\s*(FREE|₹\s?[\d,.]+)/i);
   return{item:num((g(/Item total:\s*₹\s?([\d,.]+)/i)||[])[1]),taxes:num((g(/Taxes\s*(?:&|and)\s*charges:\s*₹\s?([\d,.]+)/i)||[])[1]),deliv:dl?(/FREE/i.test(dl[1])?0:num(dl[1])):null,toPay:num((g(/TO PAY:\s*₹\s?([\d,.]+)/i)||[])[1]),coupon:cp?num(cp[2]):null,code:cp?cp[1]:null}}
@@ -231,102 +211,98 @@ function zoHist(p){const o=deep(p,'order_history_items');return((o&&o.order_hist
 function pair(sr,zr){const used=new Set(),out=[];
   for(const s of sr){let bi=-1,bv=0;zr.forEach((z,i)=>{if(used.has(i))return;const v=sim(s.name,z.name);if(v>bv){bv=v;bi=i}});if(bi>=0&&bv>=.75){used.add(bi);out.push({name:s.name,s,z:zr[bi]})}else out.push({name:s.name,s,z:null})}
   zr.forEach((z,i)=>{if(!used.has(i))out.push({name:z.name,s:null,z})});return out.sort((a,b)=>(!!b.s+!!b.z)-(!!a.s+!!a.z))}
-async function search(q){q=(q||'').trim();if(!q)return;if(!A.s||!A.z){loadAddrs();return}byId('q').value=q;st.q=q;st.r=null;st.res=[];st.serr={};st.busy=true;render();
-  const[a,b]=await Promise.allSettled([call(S,'search_restaurants',{query:q,addressId:A.s}),call(Z,'get_restaurants_for_keyword',{address_id:A.z,keyword:q,page_size:10})]);
+async function search(q){q=(q||'').trim();if(!q)return;if(!A.s||!A.z){loadAddrs();return}byId('q').value=q;st.q=q;st.r=null;st.res=[];st.serr={};st.busy=true;renderMain();renderChips();
+  const[a,b]=await Promise.allSettled([call(S,'search_restaurants',{query:q,addressId:A.s},C_FIND),call(Z,'get_restaurants_for_keyword',{address_id:A.z,keyword:q,page_size:10},C_FIND)]);
+  if(st.q!==q)return;
   if(a.status==='rejected')st.serr.s=why(a.reason,S);if(b.status==='rejected')st.serr.z=why(b.reason,Z);
-  st.res=pair(a.status==='fulfilled'?swRests(a.value):[],b.status==='fulfilled'?zoRests(b.value):[]);st.busy=false;render()}
-async function openRest(i){const x=st.res[i];if(!x)return;st.r={name:x.name,s:x.s,z:x.z,zmap:null,cat:null,catItems:null,dq:'',sItems:null,err:{},loading:true};render();window.scrollTo({top:0,behavior:'smooth'});
+  st.res=pair(a.status==='fulfilled'?swRests(a.value):[],b.status==='fulfilled'?zoRests(b.value):[]);st.busy=false;renderMain()}
+async function openRest(i){const x=st.res[i];if(!x)return;st.r={name:x.name,s:x.s,z:x.z,zmap:null,cat:null,catItems:null,dq:'',sItems:null,err:{},loading:true};renderMain();window.scrollTo(0,0);
   const r=st.r;
-  if(r.z){try{r.zmap=zoListing(await call(Z,'get_menu_items_listing',{res_id:+r.z.id,address_id:A.z}));if(!r.zmap.length){r.zmap=null;r.err.z="Couldn't read Zomato's menu for this restaurant. Open “Raw data” at the bottom, copy it and send it to Claude."}}catch(e){r.err.z=why(e,Z)}}
-  if(!r.zmap&&r.s){try{r.sItems=swItems(await call(S,'get_restaurant_menu',{restaurantId:r.s.id,addressId:A.s,page:1,pageSize:8}))}catch(e){r.err.s=why(e,S)}}
-  r.loading=false;render()}
+  if(r.z){try{r.zmap=zoListing(await call(Z,'get_menu_items_listing',{res_id:+r.z.id,address_id:A.z},C_MENU));if(!r.zmap.length){r.zmap=null;r.err.z="Couldn't read Zomato's menu for this restaurant. Open “Raw data” at the bottom, copy it and send it to Claude."}}catch(e){r.err.z=why(e,Z)}}
+  if(!r.zmap&&r.s){try{r.sItems=swItems(await call(S,'get_restaurant_menu',{restaurantId:r.s.id,addressId:A.s,page:1,pageSize:8},C_MENU))}catch(e){r.err.s=why(e,S)}}
+  r.loading=false;if(st.r===r)renderMain()}
 async function dishSearch(q){const r=st.r;if(!r)return;r.dq=(q||'').trim();r.cat=null;
-  if(!r.zmap&&r.s&&r.dq){r.loading=true;render();try{r.sItems=swItems(await call(S,'search_menu',{query:r.dq,addressId:A.s,restaurantIdOfAddedItem:r.s.id})).filter(x=>!x.rid||x.rid===r.s.id)}catch(e){r.err.s=why(e,S)}r.loading=false}render()}
-async function loadCat(c){const r=st.r;if(!r||!r.z)return;r.cat=c;r.catItems=null;render();
-  try{r.catItems=zoCatItems(await call(Z,'get_restaurant_menu_by_categories',{res_id:+r.z.id,categories:[c],address_id:A.z}))}catch(e){r.err.z=why(e,Z);r.catItems=[]}render()}
+  if(!r.zmap&&r.s&&r.dq){r.loading=true;renderMain();try{r.sItems=swItems(await call(S,'search_menu',{query:r.dq,addressId:A.s,restaurantIdOfAddedItem:r.s.id},C_MENU)).filter(x=>!x.rid||x.rid===r.s.id)}catch(e){r.err.s=why(e,S)}r.loading=false}if(st.r===r)renderMain()}
+async function loadCat(c){const r=st.r;if(!r||!r.z)return;r.cat=c;r.catItems=null;renderMain();
+  try{r.catItems=zoCatItems(await call(Z,'get_restaurant_menu_by_categories',{res_id:+r.z.id,categories:[c],address_id:A.z},C_MENU))}catch(e){r.err.z=why(e,Z);r.catItems=[]}if(st.r===r)renderMain()}
 function startCart(r){if(!st.cr||st.cr.key!==(r.s?.id||'')+'|'+(r.z?.id||'')){st.cart=[];st.cmp=null;st.cr={key:(r.s?.id||'')+'|'+(r.z?.id||''),name:r.name,s:r.s,z:r.z,zmap:r.zmap}}}
-function addZ(it,vid,vname,price){const r=st.r;startCart(r);st.cmp=null;const key='z'+vid,ex=st.cart.find(c=>c.key===key);if(ex){ex.qty++;render();return}
-  const c={key,base:it.name,name:it.name+(vname?' ('+vname+')':''),vname,qty:1,z:{vid,price,name:it.name+(vname?' ('+vname+')':'')},s:null,sAlt:[],sState:r.s?'matching':'none'};st.cart.push(c);render();if(r.s)matchS(c)}
-function addS(x,v){const r=st.r;startCart(r);st.cmp=null;const key='s'+x.id+(v?'-'+v.variation_id:''),ex=st.cart.find(c=>c.key===key);if(ex){ex.qty++;render();return}
+function addZ(it,vid,vname,price){const r=st.r;startCart(r);st.cmp=null;const key='z'+vid,ex=st.cart.find(c=>c.key===key);if(ex){ex.qty++;renderCart();return}
+  const c={key,base:it.name,name:it.name+(vname?' ('+vname+')':''),vname,qty:1,z:{vid,price,name:it.name+(vname?' ('+vname+')':'')},s:null,sAlt:[],sState:r.s?'matching':'none'};st.cart.push(c);renderCart();if(r.s)matchS(c)}
+function addS(x,v){const r=st.r;startCart(r);st.cmp=null;const key='s'+x.id+(v?'-'+v.variation_id:''),ex=st.cart.find(c=>c.key===key);if(ex){ex.qty++;renderCart();return}
   const nm=x.name+(v?' ('+v.name+')':'');const c={key,base:x.name,name:nm,vname:v?v.name:'',qty:1,s:{id:x.id,name:nm,price:v?v.price:x.price,v},sAlt:[x],sState:'ok',z:null,zState:'none'};
   if(r.zmap){const m=r.zmap.map(z=>({z,v:sim(x.name,z.name)})).sort((a,b)=>b.v-a.v)[0];if(m&&m.v>=.6&&!m.z.more)c.z={vid:m.z.vid,price:m.z.price,name:m.z.name};c.zState=c.z?'ok':'nomatch'}
-  st.cart.push(c);render()}
+  st.cart.push(c);renderCart()}
 function pickVar(x,vname){let v=null;const k=s=>String(s||'').toLowerCase().replace(/[^a-z]/g,'').slice(0,3);if(x.variants&&x.variants.length)v=x.variants.find(y=>vname&&(sim(y.name,vname)>=.5||k(y.name)===k(vname)))||x.variants[0];return{id:x.id,name:x.name+(v?' ('+v.name+')':''),price:v?v.price:x.price,v}}
-async function matchS(c){const cr=st.cr;try{const items=swItems(await call(S,'search_menu',{query:c.base,addressId:A.s,restaurantIdOfAddedItem:cr.s.id})).filter(x=>!x.rid||x.rid===cr.s.id);
+async function matchS(c){const cr=st.cr;try{const items=swItems(await call(S,'search_menu',{query:c.base,addressId:A.s,restaurantIdOfAddedItem:cr.s.id},C_MENU)).filter(x=>!x.rid||x.rid===cr.s.id);
     const sc=items.map(x=>({x,v:sim(c.base,x.name)})).sort((a,b)=>b.v-a.v);c.sAlt=sc.slice(0,8).map(s=>s.x);if(sc[0]&&sc[0].v>=.6)c.s=pickVar(sc[0].x,c.vname);c.sState=c.s?'ok':'nomatch'}
-  catch(e){c.sState='err';c.sErr=why(e,S)}render()}
+  catch(e){c.sState='err';c.sErr=why(e,S)}renderCart()}
 async function swPrice(cr){const items=st.cart.filter(c=>c.s);
   const mk=k=>items.map(c=>{const o={menu_item_id:c.s.id,quantity:c.qty};if(c.s.v){const vv=[{group_id:c.s.v.group_id,variation_id:c.s.v.variation_id}];if(k==='v1')o.variants=vv;else o.variantsV2=vv}return o});
   const pref=items.some(c=>c.s.v&&c.s.v.kind==='v1')?'v1':'v2',base={restaurantId:cr.s.id,restaurantName:cr.name,addressId:A.s};
-  try{await call(S,'update_food_cart',{...base,cartItems:mk(pref)})}catch(e){if(e&&e.code==='tool_error'&&items.some(c=>c.s.v))await call(S,'update_food_cart',{...base,cartItems:mk(pref==='v1'?'v2':'v1')});else throw e}
-  let coupons=[];try{coupons=swCoupons(await call(S,'fetch_food_coupons',{restaurantId:cr.s.id,addressId:A.s},{cache:false}))}catch(e){}
+  let cart;try{cart=await call(S,'update_food_cart',{...base,cartItems:mk(pref)})}catch(e){if(e&&e.code==='tool_error'&&items.some(c=>c.s.v))cart=await call(S,'update_food_cart',{...base,cartItems:mk(pref==='v1'?'v2':'v1')});else throw e}
+  let coupons=[];try{coupons=swCoupons(await call(S,'fetch_food_coupons',{restaurantId:cr.s.id,addressId:A.s},FRESH))}catch(e){}
   const best=coupons.filter(c=>c.ok).sort((a,b)=>(b.save||0)-(a.save||0))[0];let applied=null;
-  if(best)for(const code of [best.code,best.alt].filter(Boolean)){try{await call(S,'apply_food_coupon',{couponCode:code,addressId:A.s});applied=best;break}catch(e){}}
-  const cart=swCart(await call(S,'get_food_cart',{addressId:A.s,restaurantName:cr.name},{cache:false}));
-  return{...cart,code:cart.code||(applied&&applied.code)||null,coupon:cart.coupon??(applied?applied.save:null),fees:cart.taxes,missing:st.cart.filter(c=>!c.s).map(c=>c.name),link:'https://www.swiggy.com/menu/'+encodeURIComponent(cr.s.id),dishes:items.map(c=>c.qty+' × '+c.s.name).join('\n')}}
+  if(best)for(const code of [best.code,best.alt].filter(Boolean)){try{cart=await call(S,'apply_food_coupon',{couponCode:code,addressId:A.s});applied=best;break}catch(e){}}
+  /* updating the cart and applying a coupon both answer with the new bill; read the cart again only if that bill can't be read */
+  let bill=swCart(cart);
+  if(bill.toPay==null||(applied&&!bill.coupon))bill=swCart(await call(S,'get_food_cart',{addressId:A.s,restaurantName:cr.name},FRESH));
+  return{...bill,code:bill.code||(applied&&applied.code)||null,coupon:bill.coupon??(applied?applied.save:null),fees:bill.taxes,missing:st.cart.filter(c=>!c.s).map(c=>c.name),link:'https://www.swiggy.com/menu/'+encodeURIComponent(cr.s.id)}}
 async function zoPrice(cr){const items=st.cart.filter(c=>c.z);
   const p=await call(Z,'create_cart',{res_id:+cr.z.id,items:items.map(c=>({variant_id:c.z.vid,quantity:c.qty})),address_id:A.z,payment_type:'upi'});
   return{...zoCart(p),missing:st.cart.filter(c=>!c.z).map(c=>c.name)}}
-async function compare(){const cr=st.cr;if(!cr||!st.cart.length)return;st.cmp={busy:true};render();
+async function compare(){const cr=st.cr;if(!cr||!st.cart.length)return;const cmp=st.cmp={busy:true};renderCart();
   const jobs=[];
-  if(cr.s&&st.cart.some(c=>c.s))jobs.push(swPrice(cr).then(v=>{st.cmp.s=v},e=>{st.cmp.es=why(e,S)}));
-  if(cr.z&&st.cart.some(c=>c.z))jobs.push(zoPrice(cr).then(v=>{st.cmp.z=v},e=>{st.cmp.ez=why(e,Z)}));
-  await Promise.all(jobs);st.cmp.busy=false;render();if(innerWidth<900)byId('side').scrollIntoView({behavior:'smooth'})}
-function orderStart(app){const b=app==='s'?st.cmp&&st.cmp.s:st.cmp&&st.cmp.z;if(!b)return;stopTrack();st.ord={app,step:'confirm',pay:'upi',res:null,err:'',track:''};render();setTimeout(()=>{const e=byId('ord');e&&e.scrollIntoView({behavior:'smooth',block:'center'})},50)}
-async function place(){const o=st.ord;if(!o||o.step!=='confirm')return;const srv=o.app==='s'?S:Z;o.step='placing';o.err='';render();
+  if(cr.s&&st.cart.some(c=>c.s))jobs.push(swPrice(cr).then(v=>{cmp.s=v},e=>{cmp.es=why(e,S)}));
+  if(cr.z&&st.cart.some(c=>c.z))jobs.push(zoPrice(cr).then(v=>{cmp.z=v},e=>{cmp.ez=why(e,Z)}));
+  await Promise.all(jobs);cmp.busy=false;if(st.cmp!==cmp)return;renderCart();if(innerWidth<900)byId('side').scrollIntoView({behavior:'smooth'})}
+function orderStart(app){const b=app==='s'?st.cmp&&st.cmp.s:st.cmp&&st.cmp.z;if(!b)return;stopTrack();st.ord={app,step:'confirm',pay:'upi',res:null,err:'',track:''};renderCart();setTimeout(()=>{const e=byId('ord');e&&e.scrollIntoView({behavior:'smooth',block:'center'})},50)}
+async function place(){const o=st.ord;if(!o||o.step!=='confirm')return;const srv=o.app==='s'?S:Z;o.step='placing';o.err='';renderCart();
   try{const p=o.app==='s'?await call(S,'place_food_order',o.pay==='upi'?{addressId:A.s,paymentMethod:'UPI',generateUPIQR:true}:{addressId:A.s,paymentMethod:'Cash'})
       :await call(Z,'checkout_cart',{cart_id:st.cmp.z.cart_id,payment_method_type:o.pay==='upi'?'upi':'cash_on_delivery'});
     o.res=ordInfo(p);o.step='placed';startTrack(o)}
   catch(e){const c=e&&e.code;
     if(['server_unavailable','upstream_error','cancelled','response_too_large'].includes(c)){o.step='unknown';o.err='We couldn’t confirm whether the order went through. Checking your active orders now. Don’t place it again until this shows.';checkActive(o)}
     else{o.step='confirm';o.err=why(e,srv)+' The order was not placed.'}}
-  render()}
+  renderCart()}
 let unwatch=null;
 function stopTrack(){if(unwatch){try{unwatch()}catch(e){}unwatch=null}}
 function startTrack(o){stopTrack();if(!mcp||!mcp.watchTool)return;const srv=o.app==='s'?S:Z,id=o.res&&o.res.id;
   const [tool,input]=o.app==='s'?['track_food_order',id?{orderId:id}:{}]:['get_order_tracking_info',id?{order_id:id}:{}];
-  try{unwatch=mcp.watchTool(srv,tool,input,ev=>{if(ev.type==='data'){const p=ev.result&&(ev.result.payload!==undefined?ev.result.payload:ev.result.content);log(srv,tool,input,p);o.track=trackText(p);o.trackAt=new Date().toLocaleTimeString()}else{o.track=why(ev.error,srv)}render()},{refetchInterval:60000})}catch(e){}}
-async function checkActive(o){const srv=o.app==='s'?S:Z;try{o.track=trackText(o.app==='s'?await call(S,'track_food_order',{},{cache:false}):await call(Z,'get_order_tracking_info',{},{cache:false}));o.trackAt=new Date().toLocaleTimeString()}catch(e){o.track=why(e,srv)}render()}
-async function trackAll(){st.trk={busy:true};render();const[a,b]=await Promise.allSettled([call(S,'track_food_order',{},{cache:false}),call(Z,'get_order_tracking_info',{},{cache:false})]);
-  st.trk={s:a.status==='fulfilled'?trackText(a.value):why(a.reason,S),z:b.status==='fulfilled'?trackText(b.value):why(b.reason,Z),at:new Date().toLocaleTimeString()};render()}
-async function loadAddrs(){st.ad={busy:true};render();
+  try{unwatch=mcp.watchTool(srv,tool,input,ev=>{if(ev.type==='data'){const p=ev.result&&(ev.result.payload!==undefined?ev.result.payload:ev.result.content);log(srv,tool,input,p);o.track=trackText(p);o.trackAt=new Date().toLocaleTimeString()}else{o.track=why(ev.error,srv)}renderCart()},{refetchInterval:60000})}catch(e){}}
+async function checkActive(o){const srv=o.app==='s'?S:Z;try{o.track=trackText(o.app==='s'?await call(S,'track_food_order',{},FRESH):await call(Z,'get_order_tracking_info',{},FRESH));o.trackAt=new Date().toLocaleTimeString()}catch(e){o.track=why(e,srv)}renderCart()}
+async function loadAddrs(fresh){st.ad={busy:true};renderMain();
+  const o=fresh?{cache:{...C_ADDR.cache,refresh:true}}:C_ADDR;
   /* one app at a time, so Claude's Allow prompts don't collide */
   const one=p=>p.then(value=>({status:'fulfilled',value}),reason=>({status:'rejected',reason}));
-  const b=await one(call(Z,'get_saved_addresses_for_user',{}));const a=await one(call(S,'get_addresses',{page:1,pageSize:10}));
+  const b=await one(call(Z,'get_saved_addresses_for_user',{},o));const a=await one(call(S,'get_addresses',{page:1,pageSize:10},o));
   let sa=a.status==='fulfilled'?swAddrs(a.value):[];
-  if(a.status==='fulfilled'&&/page 1 of [2-9]|"hasMore":\s*true/i.test(typeof a.value==='string'?a.value:JSON.stringify(a.value))){try{sa=sa.concat(swAddrs(await call(S,'get_addresses',{page:2,pageSize:10})))}catch(e){}}
+  if(a.status==='fulfilled'&&/page 1 of [2-9]|"hasMore":\s*true/i.test(typeof a.value==='string'?a.value:JSON.stringify(a.value))){try{sa=sa.concat(swAddrs(await call(S,'get_addresses',{page:2,pageSize:10},o)))}catch(e){}}
   const za=b.status==='fulfilled'?zoAddrs(b.value):[];
-  /* default = where your latest Swiggy order went, matched on both apps */
-  let last='';if(sa.length){try{const o=await call(S,'get_food_orders',{addressId:sa[0].id,orderCount:1});const oo=J(o);const id=(T(oo).match(/Order\s+(\d{8,})/)||[])[1]||String((flat(oo).find(([k,v])=>/order_?id$/i.test(k))||[])[1]||'');
-    if(id){const d=J(await call(S,'get_food_order_details',{orderId:id}));last=(T(d).match(/Delivery address:\s*(.+)/i)||[])[1]||txt((deep(d,'deliveryAddress')||{}).deliveryAddress||'')}}catch(e){}}
-  const bestOf=(l,t)=>{let bi=0,bv=-1;l.forEach((x,i)=>{const v=sim(x.text,t);if(v>bv){bv=v;bi=i}});return bi};
-  let si=0,zi=0;
-  if(last){si=bestOf(sa,last);zi=bestOf(za,sa[si]?sa[si].text+' '+last:last)}
-  else{let best=-1;sa.forEach((s,i)=>za.forEach((z,j)=>{const v=sim(s.text,z.text);if(v>best){best=v;si=i;zi=j}}))}
-  st.ad={s:sa,z:za,si,zi,auto:!!last,es:a.status==='rejected'?why(a.reason,S):(!sa.length?"Couldn't read your Swiggy addresses. Add one in the Swiggy app, or copy Raw data below and send it to Claude.":''),ez:b.status==='rejected'?why(b.reason,Z):(!za.length?"Couldn't read your Zomato addresses. Add one in the Zomato app first.":'')};render()}
+  /* keep the current choice; otherwise pick the Swiggy and Zomato addresses that read most alike */
+  let si=sa.findIndex(x=>x.id===A.s),zi=za.findIndex(x=>x.id===A.z);
+  if(si<0||zi<0){let best=-1;sa.forEach((s,i)=>za.forEach((z,j)=>{const v=sim(s.text,z.text);if(v>best){best=v;si=i;zi=j}}));if(si<0)si=0;if(zi<0)zi=0}
+  st.ad={s:sa,z:za,si,zi,es:a.status==='rejected'?why(a.reason,S):(!sa.length?"Couldn't read your Swiggy addresses. Add one in the Swiggy app, or copy Raw data below and send it to Claude.":''),ez:b.status==='rejected'?why(b.reason,Z):(!za.length?"Couldn't read your Zomato addresses. Add one in the Zomato app first.":'')};renderMain()}
 function saveAddr(){const ad=st.ad;if(!ad)return;const s=ad.s[ad.si],z=ad.z[ad.zi];if(!s&&!z)return;
   Object.assign(A,{s:s?s.id:'none',z:z?z.id:'none',sl:s?(s.label?s.label+' · ':'')+s.text:'',zl:z?(z.label?z.label+' · ':'')+z.text:''});try{localStorage.setItem('plate.addr',JSON.stringify(A))}catch(e){}
-  st.ad=null;st.res=[];st.r=null;st.cart=[];st.cr=null;st.cmp=null;st.ord=null;render();loadRecent()}
-function addrHtml(){const ad=st.ad;if(!ad||ad.busy)return'<div class="card empty">Loading your saved addresses from Swiggy and Zomato… If one app is slow, this can take up to 25 seconds.</div>';
+  st.ad=null;st.res=[];st.r=null;st.cart=[];st.cr=null;st.cmp=null;st.ord=null;renderAll();loadRecent()}
+function addrHtml(){const ad=st.ad;if(!ad||ad.busy)return'<div class="card empty">Loading your saved addresses from Swiggy and Zomato…</div>';
   const opt=(l,sel)=>l.map((x,i)=>'<option value="'+i+'"'+(i===sel?' selected':'')+'>'+esc((x.text||'').slice(0,80)+(x.label?' ('+x.label+')':''))+'</option>').join('');
-  return'<div class="card cart"><h2>Where should we deliver?</h2><p class="muted small">'+(ad.auto?'We picked the address of your latest Swiggy order on both apps. Check both are the same place.':'Pick where you are now. We could not check your latest Swiggy order to pick it for you.')+' Saved in this browser only.</p>'+
+  return'<div class="card cart"><h2>Where should we deliver?</h2><p class="muted small">Check both are the same place. Saved in this browser only.</p>'+
     '<label class="fld"><span class="tag sw">Swiggy address</span><select id="adS">'+opt(ad.s,ad.si)+'</select></label>'+(ad.es?'<p class="err">'+esc(ad.es)+'</p>':'')+
     '<label class="fld"><span class="tag zo">Zomato address</span><select id="adZ">'+opt(ad.z,ad.zi)+'</select></label>'+(ad.ez?'<p class="err">'+esc(ad.ez)+'</p>':'')+
-    '<div class="acts" style="margin-top:12px">'+(ad.s.length||ad.z.length?'<button class="btn pri" type="button" data-act="saveaddr">'+(ad.s.length&&ad.z.length?'Use these addresses':ad.s.length?'Continue with Swiggy only':'Continue with Zomato only')+'</button>':'')+'<button class="btn" type="button" data-act="chaddr">Try again</button>'+(A.s?'<button class="btn" type="button" data-act="canceladdr">Cancel</button>':'')+'</div></div>'}
-async function loadRecent(){const[a,b]=await Promise.allSettled([call(Z,'get_order_history',{address_id:A.z}),call(S,'get_food_orders',{addressId:A.s,orderCount:15})]);
+    '<div class="acts" style="margin-top:12px">'+(ad.s.length||ad.z.length?'<button class="btn pri" type="button" data-act="saveaddr">'+(ad.s.length&&ad.z.length?'Use these addresses':ad.s.length?'Continue with Swiggy only':'Continue with Zomato only')+'</button>':'')+'<button class="btn" type="button" data-act="reloadaddr">Reload</button>'+(A.s?'<button class="btn" type="button" data-act="canceladdr">Cancel</button>':'')+'</div></div>'}
+async function loadRecent(){const[a,b]=await Promise.allSettled([call(Z,'get_order_history',{address_id:A.z},C_HIST),call(S,'get_food_orders',{addressId:A.s,orderCount:10},C_HIST)]);
   const cnt={};for(const n of [...(b.status==='fulfilled'?swHist(b.value):[]),...(a.status==='fulfilled'?zoHist(a.value):[])]){const k=norm(n);if(!k)continue;cnt[k]=cnt[k]||{n,c:0};cnt[k].c++}
   st.recent=Object.values(cnt).sort((x,y)=>y.c-x.c).slice(0,10).map(x=>x.n);renderChips()}
 
-/* ---------- rendering ---------- */
-function renderChips(){
-  byId('recent').innerHTML=st.recent.length?'<span class="lab">Order again</span>'+st.recent.map((n,i)=>'<button class="chip" type="button" data-act="q" data-v="'+esc(n)+'">'+esc(n)+'</button>').join(''):'';
-  byId('cats').innerHTML='<span class="lab">Craving</span>'+CATS.map(c=>'<button class="chip'+(st.q===c?' on':'')+'" type="button" data-act="q" data-v="'+esc(c)+'">'+esc(c)+'</button>').join('')}
-function connHtml(){const one=(k,cls,n)=>{const a=st.avail[k];const t=st.noMcp?'not available here':a==null?'checking':a==='connected'||a==='unknown'?'ready':a==='needs_reauth'?'reconnect':'not connected';return'<span class="tag '+cls+'">'+n+' · '+t+'</span>'};return one(S,'sw','Swiggy')+one(Z,'zo','Zomato')}
+/* ---------- rendering: each part redraws on its own ---------- */
+function renderChips(){byId('recent').innerHTML=st.recent.length?'<span class="lab">Order again</span>'+st.recent.map(n=>'<button class="chip'+(st.q===n?' on':'')+'" type="button" data-act="q" data-v="'+esc(n)+'">'+esc(n)+'</button>').join(''):''}
+function connHtml(){if(st.noMcp)return'';const one=(k,cls,n)=>{const a=st.avail[k];if(a==null||a==='connected'||a==='unknown')return'';return'<span class="tag '+cls+'">'+n+' · '+(a==='needs_reauth'?'reconnect':'not connected')+'</span>'};return one(S,'sw','Swiggy')+one(Z,'zo','Zomato')}
 function resultsHtml(){
   if(st.noMcp)return'<div class="card empty">This page needs your Swiggy and Zomato connections. Open it on claude.ai or in the Claude app, with both connected (Customize → Plugins → Plate Compare → Connectors).</div>';
   const errs=(st.serr.s?'<p class="err">'+esc(st.serr.s)+'</p>':'')+(st.serr.z?'<p class="err">'+esc(st.serr.z)+'</p>':'');
   if(st.busy)return'<div class="card empty">Searching Swiggy and Zomato for “'+esc(st.q)+'”…</div>';
-  if(!st.q)return'<div class="card empty">Search a restaurant or dish, or tap one you ordered from before. Restaurants on both apps come first.</div>';
+  if(!st.q)return'<div class="card empty">Search a restaurant or dish, or tap one you ordered from before.</div>';
   if(!st.res.length)return errs+'<div class="card empty">Nothing found for “'+esc(st.q)+'”. Try the restaurant’s exact name.</div>';
   return errs+'<div class="head"><h2>Results for “'+esc(st.q)+'”</h2><span class="muted small">'+st.res.filter(x=>x.s&&x.z).length+' on both apps</span></div><ul class="list card">'+st.res.map((x,i)=>{const s=x.s,z=x.z;
     return'<li class="row"><div><h3>'+esc(x.name)+'</h3><div class="meta">'+
@@ -337,7 +313,8 @@ function itemRow(it,i){const pr=it.price!=null?rs(it.price):'';
   const sel=it.variants&&it.variants.length>1?'<select data-vsel="'+i+'" aria-label="Size">'+it.variants.map((v,j)=>'<option value="'+j+'">'+esc(v.name)+(v.price!=null?' · '+esc(rs(v.price)):'')+'</option>').join('')+'</select>':'';
   const btn=it.more&&!(it.variants&&it.variants.length)?'<button class="btn" type="button" data-act="sizes" data-i="'+i+'">Sizes</button>':'<button class="btn pri" type="button" data-act="add" data-i="'+i+'">Add</button>';
   const bd=(it.badges||[]).map(b=>'<span class="bdg">'+esc(b)+'</span>').join('');
-  return'<li class="row"><div><h3>'+esc(it.name)+'</h3><div class="meta"><span class="price">'+(pr||'price shown at compare')+'</span>'+(it.cats&&it.cats.find(c=>!/recommended|your orders/i.test(c))?'<span>'+esc(it.cats.find(c=>!/recommended|your orders/i.test(c)))+'</span>':'')+(it.stock===false?'<span>out of stock</span>':'')+'</div>'+(bd?'<div class="bdgs">'+bd+'</div>':'')+'</div><div class="ctl">'+sel+btn+'</div></li>'}
+  const cat=it.cats&&it.cats.find(c=>!/recommended|your orders/i.test(c));
+  return'<li class="row"><div><h3>'+esc(it.name)+'</h3><div class="meta"><span class="price">'+(pr||'price shown at compare')+'</span>'+(cat?'<span>'+esc(cat)+'</span>':'')+(it.stock===false?'<span>out of stock</span>':'')+'</div>'+(bd?'<div class="bdgs">'+bd+'</div>':'')+'</div><div class="ctl">'+sel+btn+'</div></li>'}
 function restHtml(){const r=st.r;
   let items=[],title='';
   if(r.cat&&r.catItems){items=r.catItems.map(x=>({...x,src:'z'}));title=r.cat}
@@ -352,9 +329,7 @@ function restHtml(){const r=st.r;
     (cats.length?'<div class="chips" style="padding-top:0">'+cats.map(c=>'<button class="chip'+(r.cat===c?' on':'')+'" type="button" data-act="cat" data-v="'+esc(c)+'">'+esc(c)+'</button>').join('')+'</div>':'')+
     (r.loading||(r.cat&&!r.catItems)?'<div class="card empty">Loading menu…</div>':items.length?'<div class="head" style="margin-top:12px"><h2 style="font-size:19px">'+esc(title)+'</h2></div><ul class="list card">'+items.map(itemRow).join('')+'</ul>':'<div class="card empty">'+(r.zmap||r.sItems?'No dishes here. Search above or pick a category.':'Search for a dish above.')+'</div>')}
 function cartHtml(){
-  const tk=st.trk?(st.trk.busy?'<p class="muted small">Checking both apps…</p>':'<div class="trk"><span class="tag sw">Swiggy</span><pre>'+esc(st.trk.s)+'</pre><span class="tag zo">Zomato</span><pre>'+esc(st.trk.z)+'</pre><span class="muted small">Checked '+esc(st.trk.at)+'</span></div>'):'';
-  const trkCard='<div class="card cart" style="margin-top:14px"><div class="head"><h2 style="font-size:19px">Active orders</h2><button class="btn" type="button" data-act="trackall">Check</button></div>'+tk+'</div>';
-  if(!st.cart.length)return'<div class="card cart"><h2>Your cart</h2><p class="muted">Add dishes from one restaurant. This page prices the same cart on both apps.</p></div>'+trkCard;
+  if(!st.cart.length)return'<div class="card cart"><h2>Your cart</h2><p class="muted small">Add dishes from one restaurant to price the same cart on both apps.</p></div>';
   const cr=st.cr;
   const rows=st.cart.map(c=>{const zl=cr.z?(c.z?'<div class="m"><span class="tag zo">Zomato</span><span>'+esc(c.z.name)+(c.z.price!=null?' · '+esc(rs(c.z.price)):'')+'</span></div>':'<div class="m"><span class="tag zo">Zomato</span><span class="muted">no match, left out of Zomato’s bill</span></div>'):'';
     let sl='';if(cr.s){const opts=c.sAlt||[];
@@ -362,10 +337,9 @@ function cartHtml(){
         c.sState==='err'?'<div class="m"><span class="tag sw">Swiggy</span><span class="err">'+esc(c.sErr)+'</span></div>':
         '<div class="m"><span class="tag sw">Swiggy</span><select data-smatch="'+esc(c.key)+'" aria-label="Swiggy dish for '+esc(c.name)+'"><option value="-1">Not on Swiggy</option>'+opts.map((x,j)=>{const sel=c.s&&c.s.id===x.id;return'<option value="'+j+'"'+(sel?' selected':'')+'>'+esc(x.name)+(x.price!=null?' · '+esc(rs(x.price)):'')+'</option>'}).join('')+'</select></div>'}
     return'<div class="citem"><div class="cname"><span>'+esc(c.name)+'</span><span class="step"><button type="button" data-act="dec" data-k="'+esc(c.key)+'" aria-label="Less">−</button><span>'+c.qty+'</span><button type="button" data-act="inc" data-k="'+esc(c.key)+'" aria-label="More">+</button></span></div><div class="match">'+zl+sl+'</div></div>'}).join('');
-  const waiting=st.cart.some(c=>c.sState==='matching');
+  const waiting=st.cart.some(c=>c.sState==='matching'),busy=st.cmp&&st.cmp.busy;
   return'<div class="card cart"><div class="head"><h2>Your cart</h2><button class="btn" type="button" data-act="clear">Clear</button></div><p class="muted small" style="margin:-4px 0 6px">'+esc(cr.name)+'</p>'+rows+
-    '<button class="btn pri" type="button" data-act="compare" style="width:100%;margin-top:12px"'+(waiting||(st.cmp&&st.cmp.busy)?' disabled':'')+'>'+(st.cmp&&st.cmp.busy?'Pricing on both apps…':waiting?'Matching dishes on Swiggy…':'Compare final prices')+'</button>'+
-    '<p class="note">Comparing builds a cart in each app’s Claude connection (not in your phone apps). Nothing is ordered until you tap Place order.</p></div>'+cmpHtml()+trkCard}
+    '<button class="btn pri" type="button" data-act="compare" style="width:100%;margin-top:12px"'+(waiting||busy?' disabled':'')+'>'+(busy?'Pricing on both apps…':waiting?'Matching dishes on Swiggy…':'Compare final prices')+'</button></div>'+cmpHtml()}
 function bill(app,b,err,win){const cls=app==='Swiggy'?'sw':'zo';
   if(err)return'<div class="bill"><span class="tag '+cls+'">'+app+'</span><p class="err">'+esc(err)+'</p></div>';
   if(!b)return'<div class="bill"><span class="tag '+cls+'">'+app+'</span><p class="muted small">Not available for this restaurant.</p></div>';
@@ -374,15 +348,13 @@ function bill(app,b,err,win){const cls=app==='Swiggy'?'sw':'zo';
   return'<div class="bill'+(win?' win':'')+'"><span class="tag '+cls+'">'+app+'</span>'+(win?'<span class="badge">Cheaper</span>':'')+
     '<div class="tot mono">'+esc(rs(b.toPay))+'</div><dl class="mono"><dt>Item total</dt><dd>'+esc(rs(b.item))+'</dd><dt>Fees, taxes'+(app==='Zomato'?', packaging':'')+'</dt><dd>'+esc(rs(b.fees))+'</dd><dt>Delivery</dt><dd>'+esc(deliv)+'</dd><dt>'+(b.code?'Coupon '+esc(b.code):'Coupon')+'</dt><dd>'+(b.coupon?'−'+esc(rs(b.coupon)):'none')+'</dd></dl>'+
     (b.missing&&b.missing.length?'<p class="err">Left out: '+esc(b.missing.join(', '))+'</p>':'')+
-    '<div class="acts">'+(b.toPay!=null&&!(b.missing&&b.missing.length)&&(app==='Swiggy'||b.cart_id)?'<button class="btn pri" type="button" data-act="order" data-app="'+(app==='Swiggy'?'s':'z')+'">Order here</button>':'')+(link&&/^https:\/\//.test(link)?'<a class="btn" href="'+esc(link)+'" target="_blank" rel="noopener">Open in '+app+'</a>':'')+
-    (b.code?'<button class="btn" type="button" data-act="copy" data-t="'+esc(b.code)+'">Copy '+esc(b.code)+'</button>':'')+
-    (app==='Swiggy'&&b.dishes?'<button class="btn" type="button" data-act="copy" data-t="'+esc(b.dishes)+'">Copy dishes</button>':'')+'</div>'+
-    '<p class="note" style="margin:0">'+(app==='Zomato'?'Opens your cart in Zomato. Tap Apply on the coupon there.':'Opens the restaurant in Swiggy. Add the dishes again, then apply the coupon.')+'</p></div>'}
+    '<div class="acts">'+(b.toPay!=null&&!(b.missing&&b.missing.length)&&(app==='Swiggy'||b.cart_id)?'<button class="btn pri" type="button" data-act="order" data-app="'+(app==='Swiggy'?'s':'z')+'">Order here</button>':'')+(link?'<a class="btn" href="'+esc(link)+'" target="_blank" rel="noopener">Open in '+app+'</a>':'')+
+    (b.code?'<button class="btn" type="button" data-act="copy" data-t="'+esc(b.code)+'">Copy '+esc(b.code)+'</button>':'')+'</div></div>'}
 function cmpHtml(){const c=st.cmp;if(!c||c.busy)return'';
   const s=c.s,z=c.z,full=x=>x&&x.toPay!=null&&!(x.missing&&x.missing.length);let v='',ws=false,wz=false;
   if(full(s)&&full(z)){const d=Math.round(Math.abs(s.toPay-z.toPay)*100)/100;if(d<1)v='Same price on both apps.';else if(s.toPay<z.toPay){ws=true;v='Swiggy is cheaper by '+rs(d)}else{wz=true;v='Zomato is cheaper by '+rs(d)}}
   else if(s||z)v='Only one app could price the full cart.';
-  return(v?'<p class="verdict">'+esc(v)+'</p>':'')+'<div class="bills">'+bill('Swiggy',s,c.es,ws)+bill('Zomato',z,c.ez,wz)+'</div><p class="note">“Order here” pays by UPI or cash. To pay by card and use bank offers, use “Open in” instead.</p>'+ordHtml()}
+  return(v?'<p class="verdict">'+esc(v)+'</p>':'')+'<div class="bills">'+bill('Swiggy',s,c.es,ws)+bill('Zomato',z,c.ez,wz)+'</div>'+ordHtml()}
 function ordHtml(){const o=st.ord;if(!o||!st.cmp)return'';const b=o.app==='s'?st.cmp.s:st.cmp.z;if(!b)return'';const app=o.app==='s'?'Swiggy':'Zomato',cls=o.app==='s'?'sw':'zo',cr=st.cr;
   const items=st.cart.filter(c=>o.app==='s'?c.s:c.z).map(c=>'<li>'+c.qty+' × '+esc(o.app==='s'?c.s.name:c.z.name)+'</li>').join('');
   let body='';
@@ -401,48 +373,50 @@ function ordHtml(){const o=st.ord;if(!o||!st.cmp)return'';const b=o.app==='s'?st
   else if(o.step==='unknown')body='<p class="err">'+esc(o.err)+'</p>';
   const trk=o.step==='placed'||o.step==='unknown'?'<div class="trk"><b>Live status</b>'+(o.trackAt?' <span class="muted small">updated '+esc(o.trackAt)+'</span>':'')+'<pre>'+esc(o.track||'Waiting for '+app+'…')+'</pre><button class="btn" type="button" data-act="refreshtrk">Refresh</button></div>':'';
   return'<div class="card cart ord" id="ord"><div class="head"><h2>Order on <span class="'+cls+'">'+app+'</span></h2></div>'+body+trk+'</div>'}
-function render(){
-  byId('conn').innerHTML=connHtml();
-  byId('addrline').innerHTML=A.s?'Delivering to <b>'+esc((A.zl||A.sl).slice(0,70))+'</b> <button class="lnk" type="button" data-act="chaddr">Change</button>':'Same cart, both apps, best coupon.';
-  byId('main').innerHTML=st.ad||(!A.s&&!st.noMcp&&mcp)?addrHtml():st.r?restHtml():resultsHtml();
-  byId('side').innerHTML=cartHtml();
+function renderTop(){byId('conn').innerHTML=connHtml();
+  byId('addrline').innerHTML=A.s?'Delivering to <b>'+esc((A.zl||A.sl).slice(0,70))+'</b> <button class="lnk" type="button" data-act="chaddr">Change</button>':'Same cart, both apps, best coupon.'}
+function renderMain(){byId('main').innerHTML=st.ad||(!A.s&&!st.noMcp&&mcp)?addrHtml():st.r?restHtml():resultsHtml()}
+function renderCart(){byId('side').innerHTML=cartHtml();
   const bar=byId('bar'),n=st.cart.reduce((a,c)=>a+c.qty,0);bar.hidden=!n;
   if(n)bar.innerHTML='<span><b>'+n+' item'+(n>1?'s':'')+'</b> · '+esc(st.cr?st.cr.name:'')+'</span><button class="btn pri" type="button" data-act="gocart">'+(st.cmp&&!st.cmp.busy?'See prices':'Cart & compare')+'</button>'}
+function renderAll(){renderTop();renderMain();renderCart();renderChips()}
 
 /* ---------- events ---------- */
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='sf')search(byId('q').value);if(e.target.id==='df')dishSearch(byId('dq').value)});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.name==='pay'&&st.ord&&st.ord.step==='confirm'){st.ord.pay=t.value;return}
-  if(t.dataset.smatch){const c=st.cart.find(x=>x.key===t.dataset.smatch);if(!c)return;const j=+t.value;c.s=j<0?null:pickVar(c.sAlt[j],c.vname);c.sState=c.s?'ok':'nomatch';st.cmp=null;render()}});
+  if(t.dataset.smatch){const c=st.cart.find(x=>x.key===t.dataset.smatch);if(!c)return;const j=+t.value;c.s=j<0?null:pickVar(c.sAlt[j],c.vname);c.sState=c.s?'ok':'nomatch';st.cmp=null;renderCart()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='q')search(b.dataset.v);
   else if(a==='open')openRest(+b.dataset.i);
-  else if(a==='back'){st.r=null;render()}
+  else if(a==='back'){st.r=null;renderMain()}
   else if(a==='cat')loadCat(b.dataset.v);
   else if(a==='sizes'){const it=st.vis[+b.dataset.i];if(!it)return;if(it.src==='s'){byId('dq')&&(byId('dq').value=it.name);dishSearch(it.name)}else if(it.cats&&it.cats[0])loadCat(it.cats.find(c=>!/recommended|your orders/i.test(c))||it.cats[0])}
   else if(a==='add'){const i=+b.dataset.i,it=st.vis[i];if(!it)return;const sel=document.querySelector('[data-vsel="'+i+'"]');const v=it.variants&&it.variants.length?it.variants[sel?+sel.value:0]:null;
     if(it.src==='s')addS(it,v);else addZ(it,v?v.vid:it.vid,v&&it.variants.length>1?v.name:'',v?v.price:it.price);
     b.textContent='Added';setTimeout(()=>{b.textContent='Add'},900)}
-  else if(a==='inc'||a==='dec'){const c=st.cart.find(x=>x.key===b.dataset.k);if(!c)return;c.qty+=a==='inc'?1:-1;if(c.qty<1)st.cart=st.cart.filter(x=>x!==c);st.cmp=null;render()}
-  else if(a==='clear'){st.cart=[];st.cmp=null;st.cr=null;render()}
+  else if(a==='inc'||a==='dec'){const c=st.cart.find(x=>x.key===b.dataset.k);if(!c)return;c.qty+=a==='inc'?1:-1;if(c.qty<1)st.cart=st.cart.filter(x=>x!==c);st.cmp=null;renderCart()}
+  else if(a==='clear'){st.cart=[];st.cmp=null;st.cr=null;renderCart()}
   else if(a==='compare'){stopTrack();st.ord=null;compare()}
   else if(a==='order')orderStart(b.dataset.app);
   else if(a==='place')place();
-  else if(a==='cancelord'){st.ord=null;render()}
+  else if(a==='cancelord'){st.ord=null;renderCart()}
   else if(a==='refreshtrk'){if(st.ord)checkActive(st.ord)}
-  else if(a==='trackall')trackAll();
-  else if(a==='chaddr')loadAddrs();
-  else if(a==='canceladdr'){st.ad=null;render()}
+  else if(a==='chaddr')loadAddrs(false);
+  else if(a==='reloadaddr')loadAddrs(true);
+  else if(a==='canceladdr'){st.ad=null;renderMain()}
   else if(a==='saveaddr'){const ad=st.ad;if(ad){const s=byId('adS'),z=byId('adZ');if(s)ad.si=+s.value;if(z)ad.zi=+z.value;saveAddr()}}
   else if(a==='gocart')byId('side').scrollIntoView({behavior:'smooth'});
   else if(a==='copy'){const t=b.dataset.t;try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied'},()=>{b.textContent=t})}catch(err){b.textContent=t}}});
-byId('cpdbg').addEventListener('click',()=>{try{navigator.clipboard.writeText(byId('dbgp').textContent).then(()=>{byId('cpdbg').textContent='Copied'},()=>{})}catch(e){}});
+byId('dbg').addEventListener('toggle',()=>{if(byId('dbg').open)showLog()});
+byId('cpdbg').addEventListener('click',()=>{showLog();try{navigator.clipboard.writeText(byId('dbgp').textContent).then(()=>{byId('cpdbg').textContent='Copied'},()=>{})}catch(e){}});
 
-renderChips();render();
+renderAll();
 (async()=>{try{mcp=window.claude&&window.claude.use?await window.claude.use('mcp'):null}catch(e){mcp=null}
-  if(!mcp){st.noMcp=true;render();return}
+  if(!mcp){st.noMcp=true;renderAll();return}
+  if(A.s&&A.z)loadRecent();else loadAddrs();
   try{const l=await mcp.listTools();for(const s of (l.servers||[]))if(s.server===S||s.server===Z)st.avail[s.server]=s.tools&&s.tools.length===0?'missing':(s.authStatus||'unknown')}catch(e){}
-  for(const k of [S,Z])if(st.avail[k]==null)st.avail[k]='missing';render();if(A.s&&A.z)loadRecent();else loadAddrs()})();
+  for(const k of [S,Z])if(st.avail[k]==null)st.avail[k]='missing';renderTop()})();
 }
 </script>
 </body>

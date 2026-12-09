@@ -1,6 +1,6 @@
 # Plate Compare privacy policy
 
-Last updated: 6 December 2026
+Last updated: 9 December 2026
 
 Plate Compare is a Claude plugin. It adds a page to your own Claude account that compares Swiggy and Zomato for the same food order.
 
@@ -11,6 +11,8 @@ Through your own Swiggy and Zomato connectors in Claude, the page reads your sav
 ## What it stores
 
 The plugin and its author run no server and store nothing. The page saves your chosen delivery address in your own browser so you don't have to pick it each time. Clearing your browser data removes it.
+
+To load faster, the page asks Claude to keep recent answers from Swiggy and Zomato (your saved addresses, recent orders, searches and menus) for up to a day. Claude keeps them for your account and this page only, and signing out of Claude clears them.
 
 ## What it sends
 

@@ -29,7 +29,7 @@ The page calls the user's own Swiggy and Zomato connectors. Nothing is sent anyw
 
    ```json
    {"mcp": {"servers": [
-     {"server": "SWIGGY", "tools": ["get_addresses", "search_restaurants", "search_menu", "get_restaurant_menu", "update_food_cart", "get_food_cart", "fetch_food_coupons", "apply_food_coupon", "get_food_orders", "get_food_order_details", "place_food_order", "track_food_order"]},
+     {"server": "SWIGGY", "tools": ["get_addresses", "search_restaurants", "search_menu", "get_restaurant_menu", "update_food_cart", "get_food_cart", "fetch_food_coupons", "apply_food_coupon", "get_food_orders", "place_food_order", "track_food_order"]},
      {"server": "ZOMATO", "tools": ["get_saved_addresses_for_user", "get_restaurants_for_keyword", "get_menu_items_listing", "get_restaurant_menu_by_categories", "create_cart", "get_order_history", "checkout_cart", "get_order_tracking_info"]}
    ]}}
    ```

@@ -21,6 +21,6 @@ In Claude Code: `/plugin install plate-compare --marketplace naxsh/plate-compare
 
 ## Data
 
-The page talks only to your own Swiggy and Zomato accounts, through your Claude connectors. It stores your chosen delivery address in your browser and nothing else. Orders are placed only when you tap Place order and confirm.
+The page talks only to your own Swiggy and Zomato accounts, through your Claude connectors. It stores your chosen delivery address in your browser. To load faster, Claude keeps recent Swiggy and Zomato answers for this page for up to a day. Orders are placed only when you tap Place order and confirm.
 
 Not affiliated with Swiggy or Zomato. For personal use.
